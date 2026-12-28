@@ -1678,20 +1678,46 @@
     }
 
 function populateEventDropdowns() {
-  try {
-    // Ambil data kegiatan dari database aplikasi
-    const kegiatan = Array.isArray(appState.db.kegiatan)
-      ? appState.db.kegiatan
-      : [];
+  const kegiatan = Array.isArray(appState.db.kegiatan)
+    ? appState.db.kegiatan
+    : [];
 
-    // Normalisasi status dan filter kegiatan
-    const activeEvents = kegiatan.filter(ev => {
-      const status = String(ev.Status_Aktif || "Aktif")
-        .trim()
-        .toLowerCase();
+  const activeEvents = kegiatan.filter(ev => {
+    const status = String(ev.Status_Aktif || "Aktif")
+      .trim()
+      .toLowerCase();
 
-      return status !== "nonaktif" && status !== "dihapus";
+    return status !== "nonaktif" && status !== "dihapus";
+  });
+
+  ["eventSelect", "regEventSelect"].forEach(id => {
+    const sel = document.getElementById(id);
+
+    if (!sel) {
+      console.error("Dropdown tidak ditemukan:", id);
+      return;
+    }
+
+    sel.innerHTML = '<option value="">-- Pilih Judul Kegiatan --</option>';
+
+    activeEvents.forEach(ev => {
+      const nama = String(ev.Nama_Kegiatan || "").trim();
+
+      if (!nama) return;
+
+      const opt = document.createElement("option");
+      opt.value = nama;
+      opt.textContent = nama;
+      opt.dataset.id = ev.ID_Kegiatan || "";
+      opt.dataset.lokasi = ev.Lokasi_Kegiatan || "";
+
+      sel.appendChild(opt);
     });
+  });
+
+  console.log("DATA KEGIATAN:", kegiatan);
+  console.log("KEGIATAN AKTIF:", activeEvents.length);
+}
 
     // Isi kedua dropdown kegiatan
     ["eventSelect", "regEventSelect"].forEach(id => {
