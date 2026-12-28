@@ -86,7 +86,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
 // Jembatan: meniru google.script.run memakai fetch ke doPost di Code.gs
 (function () {
   const toData = {
-    getAllData: () => ({ known: Object.keys(sigCache) }),
+    getAllData: () => ({}),
+    getSignatures: (ids) => ({ ids }),
     searchParticipant: (query) => ({ query }),
     registerNewParticipant: (formData) => formData,
     submitAttendanceRecord: (attData) => attData,
@@ -129,10 +130,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     const result = await response.json();
     if (action === "getAllData" && !result.success) warn(result.message);
     if (action === "getAllData" && result.isAdmin) {
-      result.absensi.forEach((a) => {
-        if (a.Tanda_Tangan_Base64 === "__CACHED__") a.Tanda_Tangan_Base64 = sigCache[a.ID_Absensi];
-        else if (a.Tanda_Tangan_Base64) sigCache[a.ID_Absensi] = a.Tanda_Tangan_Base64;
-      });
+      result.absensi.forEach((a) => { a.Tanda_Tangan_Base64 = sigCache[a.ID_Absensi] || ""; });
     }
     if (action === "loginAdmin" && result.success) token = result.token;
     if (action === "getAllData" && sentToken && sentToken === token && result.isAdmin === false) {
@@ -141,6 +139,43 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     }
     return result;
   }
+
+  // Tanda tangan diambil belakangan, hanya untuk kegiatan yang sedang dibuka
+  function missingSignatures() {
+    if (!token || !adminState.selectedAdminEventName) return [];
+    return (adminState.db.absensi || []).filter((a) =>
+      a.Nama_Kegiatan === adminState.selectedAdminEventName && !(a.ID_Absensi in sigCache));
+  }
+  let fetchingSig = false;
+  setInterval(async () => {
+    if (fetchingSig) return;
+    // kegiatan yang sedang dibuka didahulukan, sisanya menyusul di latar belakang
+    let rows = missingSignatures();
+    if (!rows.length && token) rows = (adminState.db.absensi || []).filter((a) => !(a.ID_Absensi in sigCache)).reverse();
+    rows = rows.slice(0, 40);
+    if (!rows.length) return;
+    fetchingSig = true;
+    try {
+      const res = await call("getSignatures", [rows.map((r) => r.ID_Absensi)]);
+      if (res.success) {
+        Object.assign(sigCache, res.signatures);
+        (adminState.db.absensi || []).forEach((a) => {
+          if (a.ID_Absensi in sigCache) a.Tanda_Tangan_Base64 = sigCache[a.ID_Absensi];
+        });
+        renderAttendeesTable();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    fetchingSig = false;
+  }, 1500);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#btnExportCsv, #btnExportExcel, #btnExportPdf") && missingSignatures().length) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      alert("Tanda tangan masih dimuat. Tunggu sebentar, lalu klik ekspor lagi.");
+    }
+  }, true);
 
   function makeRunner(onSuccess, onFailure) {
     const runner = {
@@ -168,7 +203,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
 </script>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-[#111222]">
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#888;z-index:9999">v5</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#888;z-index:9999">v7</div>
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 text-white p-4">
     <div class="w-11 h-11 rounded-full border-4 border-white/30 border-t-[#FF5515] animate-spin"></div>
@@ -2035,11 +2070,15 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
           })
           .getSeparatedPortalUrls();
 
+        let syncing = false;
         setInterval(() => {
-          if (adminState.loggedAdmin && !document.hidden) {
-            loadData(true);
+          const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) &&
+            document.activeElement.type !== "checkbox";
+          if (!syncing && !typing && adminState.loggedAdmin && !document.hidden) {
+            syncing = true;
+            loadData(true, () => { syncing = false; });
           }
-        }, 60000);
+        }, 10000);
       }
     });
   </script>
