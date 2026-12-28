@@ -3380,14 +3380,6 @@ function loadData(silent = false, onComplete = null) {
 
     document.addEventListener("DOMContentLoaded", () => {
       console.log("INIT APLIKASI DIMULAI");
-      alert(
-  "Mode: " +
-  (typeof google === "undefined"
-    ? "SIMULASI"
-    : typeof google.script?.run === "undefined"
-      ? "SERVER API TIDAK TERSEDIA"
-      : "SERVER AKTIF")
-);
       setTodayDateDefault();
       initCenterPopup();
       initConfirmActionModal();
