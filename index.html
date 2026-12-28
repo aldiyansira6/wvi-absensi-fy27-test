@@ -983,7 +983,11 @@
     };
 
     const appState = {
-  isSimulation: false,
+ isSimulation: !(
+  typeof google !== "undefined" &&
+  google.script &&
+  google.script.run
+),
       consentGiven: false,
       currentView: "consent",
       selectedParticipant: null,
@@ -3274,81 +3278,134 @@ function loadData(silent = false, onComplete = null) {
     startLoading("Memuat data...");
   }
 
-  // Pastikan Apps Script tersedia sebelum memanggil server
-  if (
-    typeof google === "undefined" ||
-    !google.script ||
-    !google.script.run
-  ) {
-    console.error("Google Apps Script tidak tersedia.");
+  const serverReady =
+    typeof google !== "undefined" &&
+    google.script &&
+    google.script.run;
+
+  // Jika Apps Script tidak tersedia, tampilkan data simulasi.
+  if (!serverReady) {
+    console.warn(
+      "Apps Script tidak tersedia. Menggunakan data simulasi."
+    );
+
+    appState.isSimulation = true;
+
+    renderUI();
+
+    console.warn(
+      "Jumlah kegiatan simulasi:",
+      (appState.db.kegiatan || []).length
+    );
+
+    endLoading();
 
     if (!silent) {
-      endLoading();
       showToast(
-        "Koneksi Apps Script tidak tersedia. Silakan buka aplikasi melalui URL Apps Script.",
-        "Koneksi Gagal",
+        "Koneksi server tidak tersedia. Data simulasi ditampilkan.",
+        "Mode Simulasi",
         "error"
       );
+    }
+
+    if (typeof onComplete === "function") {
+      onComplete();
     }
 
     return;
   }
 
-  google.script.run
-    .withSuccessHandler(res => {
-      if (!res || !res.success) {
-        console.error("Gagal memuat data:", res);
+  appState.isSimulation = false;
 
-        if (!silent) {
+  try {
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success) {
+          console.error("Respons server gagal:", res);
+
+          appState.isSimulation = true;
+
+          renderUI();
           endLoading();
+
           showToast(
-            (res && res.message) || "Gagal memuat data server.",
-            "Gagal",
+            (res && res.message) ||
+              "Gagal mengambil data server.",
+            "Gagal Memuat Data",
             "error"
           );
+
+          return;
         }
 
-        return;
-      }
+        // Perbarui database aplikasi dari Google Sheets.
+        appState.db = Object.assign({}, appState.db, res);
+        appState.isSimulation = false;
 
-      appState.db = Object.assign({}, appState.db, res);
-      appState.isSimulation = false;
+        const kegiatan = Array.isArray(res.kegiatan)
+          ? res.kegiatan
+          : [];
 
-      console.log("DATA KEGIATAN SERVER:", res.kegiatan);
-      console.log("TOTAL KEGIATAN:", (res.kegiatan || []).length);
+        const kegiatanAktif = kegiatan.filter(ev => {
+          const status = String(ev.Status_Aktif || "Aktif")
+            .trim()
+            .toLowerCase();
 
-      renderUI();
+          return status !== "nonaktif" && status !== "dihapus";
+        });
 
-      console.log(
-        "DROPDOWN ABSENSI:",
-        document.getElementById("eventSelect")?.options.length
-      );
+        console.log("=== DATA SERVER BERHASIL DIMUAT ===");
+        console.log("Total kegiatan server:", kegiatan.length);
+        console.log("Total kegiatan aktif:", kegiatanAktif.length);
+        console.log("Daftar kegiatan aktif:", kegiatanAktif);
 
-      console.log(
-        "DROPDOWN REGISTRASI:",
-        document.getElementById("regEventSelect")?.options.length
-      );
+        // Isi ulang seluruh tampilan dan dropdown.
+        renderUI();
 
-      endLoading();
+        console.log(
+          "Dropdown Absensi:",
+          document.getElementById("eventSelect")?.options.length
+        );
 
-      if (typeof onComplete === "function") {
-        onComplete();
-      }
-    })
-    .withFailureHandler(err => {
-      console.error("Kesalahan mengambil data server:", err);
+        console.log(
+          "Dropdown Registrasi:",
+          document.getElementById("regEventSelect")?.options.length
+        );
 
-      endLoading();
+        endLoading();
 
-      if (!silent) {
+        if (typeof onComplete === "function") {
+          onComplete();
+        }
+      })
+      .withFailureHandler(err => {
+        console.error("Kesalahan Apps Script:", err);
+
+        appState.isSimulation = true;
+
+        renderUI();
+        endLoading();
+
         showToast(
-          err.message || "Gagal terhubung ke server.",
+          (err && err.message) ||
+            "Terjadi kesalahan saat mengambil data.",
           "Koneksi Gagal",
           "error"
         );
-      }
-    })
-    .getAllData();
+      })
+      .getAllData();
+
+  } catch (error) {
+    console.error("Gagal menjalankan loadData:", error);
+
+    endLoading();
+
+    showToast(
+      error.message || "Terjadi kesalahan aplikasi.",
+      "Error",
+      "error"
+    );
+  }
 }
 
 
