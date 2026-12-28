@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Absensi Digital &amp; Registrasi Kegiatan | WVI ADP Jakarta Utara - FY27</title>
+  <title>Panel Admin Terpisah | WVI ADP Jakarta Utara - FY27</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,11 +35,6 @@
       background-color: #F8FAFC;
       color: #111222;
       overflow-x: hidden;
-    }
-    .signature-canvas {
-      touch-action: none;
-      cursor: crosshair;
-      background-color: #FFFFFF;
     }
     .custom-scrollbar::-webkit-scrollbar {
       width: 6px;
@@ -165,7 +160,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
 })();
 </script>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-[#111222]" data-final-lock="true">
+<body class="min-h-screen flex flex-col bg-slate-50 text-[#111222]">
 <div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#888;z-index:9999">v4</div>
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 text-white p-4">
@@ -254,10 +249,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     </div>
   </div>
 
-  <div id="simulationBanner" class="hidden bg-[#FF5515] text-white text-xs sm:text-sm py-2 px-4 text-center font-medium shadow-sm">
-    Mode Simulasi Aktif (Preview / Browser) — Data menggunakan memori lokal simulasi &amp; otomatis memakai Google Spreadsheet saat di-deploy di Google Apps Script.
-  </div>
-
+  <!-- Header Khusus Admin -->
   <header class="bg-[#111222] text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -275,619 +267,41 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
           </h1>
         </div>
       </div>
-      <button
-        type="button"
-        id="btnOpenAdminModal"
-        style="display:none"
-        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#1B1D36] hover:bg-[#FF5515] text-slate-200 hover:text-white border border-slate-700 transition min-h-[40px]"
-      >
-        <span id="btnAdminLabel">Admin</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="btnCopyAdminUrl"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-[#1B1D36] hover:bg-slate-700 text-slate-200 border border-slate-700 transition min-h-[40px]"
+        >
+          Salin Link Admin
+        </button>
+        <a
+          id="linkToPublicForm"
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#1B1D36] hover:bg-[#FF5515] text-white border border-slate-700 transition min-h-[40px]"
+        >
+          Link Form Saja
+        </a>
+      </div>
     </div>
   </header>
 
-  <main id="publicPageView" class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
-    <!-- MENU PERSETUJUAN (LANGKAH 1) -->
-    <section id="consentSection" data-locked="true" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-[#111222] text-white px-5 py-4 flex items-center justify-between gap-2">
-        <div>
-          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF5515] text-white mb-1">
-            Langkah 1 • Persetujuan
-          </span>
-          <h2 class="text-base sm:text-lg font-bold">Daftar Hadir &amp; Persetujuan Pemrosesan Data Kegiatan</h2>
-        </div>
-        <span id="consentStatusBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">
-          Menunggu Persetujuan
-        </span>
-      </div>
-      <div class="p-5 sm:p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-          <p>
-            <strong class="text-[#111222]">1. Pemrosesan Data Pribadi:</strong> Data pribadi yang Anda berikan (seperti nama, usia, jenis kelamin, alamat/domisili, nomor kontak, serta informasi pendukung kegiatan) akan diproses dan disimpan oleh Wahana Visi Indonesia (WVI) Area Program Jakarta Utara untuk keperluan administrasi kegiatan, pelaporan program, monitoring evaluasi, serta pemenuhan ketentuan perlindungan data sesuai kebijakan yang berlaku.
-          </p>
-          <p>
-            <strong class="text-[#111222]">2. Dokumentasi &amp; Publikasi Kegiatan:</strong> Selama kegiatan berlangsung dapat dilakukan pengambilan foto, rekaman audio/video, atau dokumentasi partisipasi yang dapat digunakan untuk dokumentasi internal maupun materi komunikasi dan pelaporan program WVI dengan tetap mengedepankan prinsip perlindungan dan keselamatan anak serta peserta.
-          </p>
-        </div>
-        <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-[#FF5515] cursor-pointer transition select-none bg-white">
-          <input type="checkbox" id="checkboxConsent" class="mt-1 w-5 h-5 accent-[#FF5515] rounded cursor-pointer shrink-0" />
-          <span class="text-sm font-medium text-[#111222]">
-            Saya telah membaca, memahami, dan menyetujui pemrosesan data pribadi serta dokumentasi kegiatan (poin 1 dan poin 2) untuk mengikuti kegiatan WVI ADP Jakarta Utara - FY27.
-          </span>
-        </label>
-        <div id="consentError" class="hidden text-xs font-semibold text-[#FF5515]">
-          Silakan centang kotak pernyataan persetujuan di atas terlebih dahulu sebelum menekan tombol Lanjutkan.
-        </div>
-        <div class="flex justify-end pt-1">
-          <button
-            type="button"
-            id="btnContinueConsent"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm bg-[#FF5515] hover:bg-[#E5470C] text-white shadow-sm transition min-h-[44px]"
-          >
-            <span>Lanjutkan</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PILIHAN MENU LANGKAH 2 -->
-    <section id="stepTwoChoicesSection" data-locked="true" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-[#111222] text-white px-5 py-4">
-        <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF5515] text-white mb-1">
-          Langkah 2 • Pilih Menu
-        </span>
-        <h2 class="text-base sm:text-lg font-bold">Pilih Jenis Pengisian Kegiatan</h2>
-      </div>
-      <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <button
-          type="button"
-          id="btnChoiceRegister"
-          class="text-left p-5 rounded-2xl border-2 border-[#FF5515] bg-orange-50/50 hover:bg-orange-50 transition space-y-2"
-        >
-          <span class="inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#FF5515] text-white">
-            Pilihan 1
-          </span>
-          <h3 class="text-base font-extrabold text-[#111222]">Registrasi Peserta Kegiatan</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Isi biodata lengkap, pilih judul &amp; tanggal kegiatan, bubuhkan tanda tangan, dan otomatis tercatat hadir tanpa perlu ke form absensi lagi.
-          </p>
-        </button>
-        <button
-          type="button"
-          id="btnChoiceAttendance"
-          class="text-left p-5 rounded-2xl border-2 border-slate-200 hover:border-[#111222] bg-white transition space-y-2"
-        >
-          <span class="inline-block text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-[#111222] text-white">
-            Pilihan 2
-          </span>
-          <h3 class="text-base font-extrabold text-[#111222]">Absensi Daftar Hadir</h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Khusus peserta yang sudah terdaftar sebelumnya untuk mencatat kehadiran pada kegiatan hari ini.
-          </p>
-        </button>
-      </div>
-    </section>
-
-    <!-- MENU ABSENSI -->
-    <section id="attendanceSection" data-locked="true" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-[#111222] text-white px-5 py-4 flex items-center justify-between gap-2">
-        <div>
-          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF5515] text-white mb-1">
-            Pilihan 2 • Absensi Daftar Hadir
-          </span>
-          <h2 class="text-base sm:text-lg font-bold">Formulir Absensi Peserta Terdaftar</h2>
-        </div>
-        <button type="button" id="btnBackToStepTwo" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-[#FF5515] text-white">
-          Ganti Pilihan
-        </button>
-      </div>
-      <form id="attendanceForm" class="p-5 sm:p-6 space-y-5" novalidate>
-        <div class="relative">
-          <label for="searchParticipantInput" class="block text-sm font-bold text-[#111222] mb-1">
-            Nama Lengkap Peserta <span class="text-[#FF5515]">*</span>
-          </label>
-          <p class="text-xs text-slate-500 mb-2">
-            Ketik nama lengkap peserta yang sudah pernah terdaftar. Jika belum terdaftar, sistem akan mengarahkan ke Form Registrasi satu kali.
-          </p>
-          <div class="relative">
-            <input
-              type="text"
-              id="searchParticipantInput"
-              autocomplete="off"
-              placeholder="Ketik nama lengkap peserta terdaftar..."
-              class="w-full px-4 py-3 pr-16 rounded-xl border border-slate-300 focus:border-[#FF5515] focus:ring-2 focus:ring-[#FF5515]/20 outline-none text-sm font-medium bg-white min-h-[44px]"
-            />
-            <button
-              type="button"
-              id="btnClearSelectedParticipant"
-              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-[#FF5515] px-2 py-1"
-            >
-              Ganti
-            </button>
-          </div>
-          <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-20 max-h-60 overflow-y-auto"></div>
-        </div>
-        <div id="selectedParticipantCard" class="hidden rounded-xl border border-[#FF5515]/35 bg-orange-50/40 p-3 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-orange-200/70 pb-2">
-            <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#111222]">PESERTA TERDAFTAR TERPILIH</span>
-            </div>
-            <span id="cardParticipantId" class="text-[10px] font-mono font-medium text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200"></span>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-xs">
-            <div>
-              <span class="block text-[11px] text-slate-500">Nama Lengkap</span>
-              <span id="cardParticipantName" class="font-bold text-xs sm:text-sm text-[#111222] mt-0.5 block truncate">-</span>
-            </div>
-            <div>
-              <span class="block text-[11px] text-slate-500">Jenis Kelamin</span>
-              <span id="cardParticipantGender" class="font-semibold text-xs sm:text-sm text-[#111222] mt-0.5 block">-</span>
-            </div>
-            <div>
-              <span class="block text-[11px] text-slate-500">Usia &amp; Kategori</span>
-              <span id="cardParticipantAgeCat" class="font-semibold text-xs sm:text-sm text-[#111222] mt-0.5 block">-</span>
-            </div>
-            <div>
-              <span class="block text-[11px] text-slate-500">Nomor WA / HP</span>
-              <span id="cardParticipantPhone" class="font-semibold text-xs sm:text-sm text-[#111222] mt-0.5 block">-</span>
-            </div>
-            <div>
-              <span class="block text-[11px] text-slate-500">Kelurahan</span>
-              <span id="cardParticipantKelurahan" class="font-semibold text-xs sm:text-sm text-[#111222] mt-0.5 block">-</span>
-            </div>
-            <div>
-              <span class="block text-[11px] text-slate-500">RT / RW</span>
-              <span id="cardParticipantRtRw" class="font-semibold text-xs sm:text-sm text-[#111222] mt-0.5 block">-</span>
-            </div>
-          </div>
-        </div>
-        <div id="notFoundParticipantBox" class="hidden rounded-xl border border-[#FF5515] bg-orange-50 p-4 space-y-2">
-          <p class="text-xs sm:text-sm font-bold text-[#111222]">Nama peserta belum ditemukan dalam database.</p>
-          <p class="text-xs text-slate-600">Silakan klik tombol di bawah untuk melakukan registrasi satu kali.</p>
-          <button type="button" id="btnOpenRegistrationModal" class="px-4 py-2.5 rounded-xl bg-[#FF5515] hover:bg-[#E5470C] text-white text-xs font-bold min-h-[42px]">
-            Daftar / Registrasi Peserta Baru
-          </button>
-        </div>
-        <div>
-          <label for="eventSelect" class="block text-sm font-bold text-[#111222] mb-1.5">
-            Judul Kegiatan <span class="text-[#FF5515]">*</span>
-          </label>
-          <select id="eventSelect" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#FF5515] outline-none text-sm font-medium bg-white min-h-[44px]">
-            <option value="">-- Pilih Judul Kegiatan --</option>
-          </select>
-        </div>
-        <div>
-          <label for="eventLocationInput" class="block text-sm font-bold text-[#111222] mb-1.5">Lokasi Kegiatan</label>
-          <input type="text" id="eventLocationInput" readonly placeholder="Lokasi otomatis terisi saat kegiatan dipilih..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 text-sm font-semibold outline-none min-h-[44px]" />
-        </div>
-        <div>
-          <label for="eventDateInput" class="block text-sm font-bold text-[#111222] mb-1.5">
-            Tanggal Kegiatan <span class="text-[#FF5515]">*</span>
-          </label>
-          <input type="date" id="eventDateInput" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-[#FF5515] outline-none text-sm font-medium bg-white min-h-[44px]" />
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-sm font-bold text-[#111222]">Tanda Tangan Digital <span class="text-[#FF5515]">*</span></label>
-            <button type="button" id="btnClearSignature" class="text-xs font-bold text-[#FF5515] hover:underline px-2 py-1">Hapus Tanda Tangan</button>
-          </div>
-          <!-- Tampilan Tanda Tangan Otomatis dari Data Registrasi -->
-          <div id="savedSignatureBox" class="hidden rounded-xl border-2 border-emerald-300 bg-emerald-50/40 p-3.5 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                Tanda Tangan Tersimpan dari Registrasi (Otomatis Digunakan)
-              </span>
-              <button type="button" id="btnUseManualSignature" class="text-[11px] font-bold text-slate-600 hover:text-[#FF5515] underline">
-                Ubah / Tanda Tangan Manual
-              </button>
-            </div>
-            <div class="bg-white rounded-lg border border-slate-200 p-2 flex items-center justify-center min-h-[120px]">
-              <img id="savedSignaturePreviewImg" src="" alt="Tanda Tangan Peserta Terdaftar" class="max-h-36 w-auto object-contain" />
-            </div>
-            <p class="text-[11px] text-slate-600">Pastikan gambar tanda tangan di atas sudah sesuai sebelum menekan tombol Submit Absensi.</p>
-          </div>
-          <!-- Kanvas Tanda Tangan Manual (Cadangan jika peserta lama belum punya TTD tersimpan) -->
-          <div id="manualSignatureBox" class="rounded-xl border-2 border-dashed border-slate-300 bg-white overflow-hidden">
-            <canvas id="signatureCanvas" class="signature-canvas w-full h-44 block"></canvas>
-          </div>
-        </div>
-        <button type="submit" id="btnSubmitAttendance" class="w-full py-3.5 px-6 rounded-xl font-extrabold text-sm tracking-wide uppercase bg-[#FF5515] hover:bg-[#E5470C] text-white shadow-md transition min-h-[48px]">
-          SUBMIT ABSENSI
-        </button>
-      </form>
-    </section>
-
-    <!-- MENU REGISTRASI LENGKAP (HALAMAN NORMAL, BUKAN POPUP) -->
-    <section id="registrationSection" data-locked="true" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="bg-[#111222] text-white px-5 py-4 flex items-center justify-between gap-2">
-        <div>
-          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FF5515] text-white mb-1">
-            Pilihan 1 • Registrasi &amp; Otomatis Tercatat Hadir
-          </span>
-          <h2 class="text-base sm:text-lg font-bold">Formulir Registrasi Peserta Kegiatan</h2>
-        </div>
-        <button type="button" id="btnCloseRegistrationModal" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-[#FF5515] text-white transition shrink-0">
-          Ganti Pilihan
-        </button>
-      </div>
-      <form id="registrationForm" class="p-5 sm:p-6 space-y-6" novalidate>
-        <!-- 1. Informasi Kegiatan -->
-        <div class="p-4 rounded-xl bg-orange-50/60 border border-[#FF5515]/30 space-y-4">
-          <h4 class="text-sm font-extrabold uppercase tracking-wider text-[#111222] border-b border-orange-200 pb-2">
-            1. Informasi Kegiatan (Terhubung ke Monitoring Admin)
-          </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="regEventSelect" class="block text-xs font-bold text-[#111222] mb-1">Judul Kegiatan <span class="text-[#FF5515]">*</span></label>
-              <select id="regEventSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih Judul Kegiatan --</option>
-              </select>
-            </div>
-            <div>
-              <label for="regEventDate" class="block text-xs font-bold text-[#111222] mb-1">Tanggal Kegiatan <span class="text-[#FF5515]">*</span></label>
-              <input type="date" id="regEventDate" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="regEventLocation" class="block text-xs font-bold text-[#111222] mb-1">Lokasi Kegiatan</label>
-              <input type="text" id="regEventLocation" readonly placeholder="Lokasi kegiatan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-sm min-h-[42px]" />
-            </div>
-          </div>
-        </div>
-        <!-- 2. Informasi Responden -->
-        <div class="space-y-4">
-          <h4 class="text-sm font-extrabold uppercase tracking-wider text-[#111222] border-b border-slate-200 pb-2">
-            2. Informasi Responden
-          </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="regNamaLengkap" class="block text-xs font-bold text-[#111222] mb-1">Nama Lengkap Peserta <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regNamaLengkap" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[42px]" />
-            </div>
-            <div>
-              <label for="regJenisKelamin" class="block text-xs font-bold text-[#111222] mb-1">Jenis Kelamin <span class="text-[#FF5515]">*</span></label>
-              <select id="regJenisKelamin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih Jenis Kelamin --</option>
-                <option value="Laki-laki">Laki-laki</option>
-                <option value="Perempuan">Perempuan</option>
-              </select>
-            </div>
-            <div>
-              <label for="regUsia" class="block text-xs font-bold text-[#111222] mb-1">Usia (Angka) <span class="text-[#FF5515]">*</span></label>
-              <input type="number" id="regUsia" min="0" max="110" placeholder="Contoh: 12 atau 35" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[42px]" />
-            </div>
-            <div>
-              <label for="regNamaKK" class="block text-xs font-bold text-[#111222] mb-1">Nama Kepala Keluarga</label>
-              <input type="text" id="regNamaKK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[42px]" />
-            </div>
-            <div>
-              <label for="regKecamatan" class="block text-xs font-bold text-[#111222] mb-1">Kecamatan <span class="text-[#FF5515]">*</span></label>
-              <select id="regKecamatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih Kecamatan --</option>
-                <option value="Cilincing">Cilincing</option>
-                <option value="Koja">Koja</option>
-                <option value="Kelapa Gading">Kelapa Gading</option>
-                <option value="Penjaringan">Penjaringan</option>
-                <option value="Tanjung Priok">Tanjung Priok</option>
-              </select>
-            </div>
-            <div>
-              <label for="regKelurahan" class="block text-xs font-bold text-[#111222] mb-1">Kelurahan <span class="text-[#FF5515]">*</span></label>
-              <select id="regKelurahan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih Kelurahan --</option>
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label for="regRT" class="block text-xs font-bold text-[#111222] mb-1">RT <span class="text-[#FF5515]">*</span></label>
-                <input type="text" id="regRT" placeholder="01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[42px]" />
-              </div>
-              <div>
-                <label for="regRW" class="block text-xs font-bold text-[#111222] mb-1">RW <span class="text-[#FF5515]">*</span></label>
-                <input type="text" id="regRW" placeholder="02" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[42px]" />
-              </div>
-            </div>
-            <div>
-              <label for="regWA" class="block text-xs font-bold text-[#111222] mb-1">Nomor WA / HP <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regWA" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[42px]" />
-            </div>
-            <div class="sm:col-span-2">
-              <label for="regKategoriPeserta" class="block text-xs font-bold text-[#111222] mb-1">Kategori Peserta</label>
-              <select id="regKategoriPeserta" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="Peserta">Peserta</option>
-                <option value="Fasilitator (Narasumber/Pemberi Materi)">Fasilitator (Narasumber/Pemberi Materi)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <!-- Section Dewasa (> 18 Tahun) -->
-        <div id="sectionAdultFields" class="hidden space-y-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <h4 class="text-sm font-extrabold uppercase tracking-wider text-[#111222]">3A. Informasi Lainnya - Dewasa <span class="text-[#FF5515]">*</span></h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="regDisabilitasDewasa" class="block text-xs font-bold text-[#111222] mb-1">Kebutuhan Khusus / Disabilitas? <span class="text-[#FF5515]">*</span></label>
-              <select id="regDisabilitasDewasa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih --</option>
-                <option value="Tidak">Tidak</option>
-                <option value="Ya">Ya</option>
-              </select>
-            </div>
-            <div id="wrapJenisDisabilitasDewasa" class="hidden">
-              <label for="regJenisDisabilitas" class="block text-xs font-bold text-[#111222] mb-1">Jenis Disabilitas <span class="text-[#FF5515]">*</span></label>
-              <select id="regJenisDisabilitas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih Jenis Disabilitas --</option>
-                <option value="Disabilitas Penglihatan (gangguan melihat)">Disabilitas Penglihatan (gangguan melihat)</option>
-                <option value="Disabilitas Pendengaran (gangguan mendengar)">Disabilitas Pendengaran (gangguan mendengar)</option>
-                <option value="Disabilitas Fisik (gangguan gerak tubuh)">Disabilitas Fisik (gangguan gerak tubuh)</option>
-                <option value="Disabilitas Intelektual (hambatan kemampuan berpikir dan belajar)">Disabilitas Intelektual (hambatan kemampuan berpikir dan belajar)</option>
-                <option value="Disabilitas Mental/Psikososial">Disabilitas Mental/Psikososial</option>
-                <option value="Disabilitas Bicara (gangguan berbicara)">Disabilitas Bicara (gangguan berbicara)</option>
-              </select>
-            </div>
-            <div>
-              <label for="regInstansiDewasa" class="block text-xs font-bold text-[#111222] mb-1">Asal Instansi <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regInstansiDewasa" placeholder='Tulis "Tidak Ada" jika tidak ada' class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]" />
-            </div>
-            <div>
-              <label for="regJabatanDewasa" class="block text-xs font-bold text-[#111222] mb-1">Jabatan di Instansi <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regJabatanDewasa" placeholder='cth: Ketua atau "Tidak Ada"' class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#111222] mb-1.5">Bantuan Proteksi Sosial (Social Protection) yang diterima dalam keluarga <span class="text-[#FF5515]">*</span></label>
-            <div class="space-y-1.5 text-xs">
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-dewasa accent-[#FF5515]" value="Transfer tunai atau bantuan pangan (PKH, BLT, BPNT atau sembako desa)" /> Transfer tunai atau bantuan pangan (PKH, BLT, BPNT atau sembako desa)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-dewasa accent-[#FF5515]" value="Layanan kesehatan (KIS, BPJS Kesehatan, Kartu Disabilitas)" /> Layanan kesehatan (KIS, BPJS Kesehatan, Kartu Disabilitas)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-dewasa accent-[#FF5515]" value="Bantuan pendidikan (PIP, Sekolah Rakyat, KJP)" /> Bantuan pendidikan (PIP, Sekolah Rakyat, KJP)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-dewasa accent-[#FF5515]" value="Tidak ada satupun" /> Tidak ada satupun</label>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="regAnak0_5" class="block text-xs font-bold text-[#111222] mb-1">Jumlah anak diasuh 0-5 thn <span class="text-[#FF5515]">*</span></label>
-              <input type="number" id="regAnak0_5" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm min-h-[40px]" />
-            </div>
-            <div>
-              <label for="regAnak6_11" class="block text-xs font-bold text-[#111222] mb-1">Jumlah anak diasuh 6-11 thn <span class="text-[#FF5515]">*</span></label>
-              <input type="number" id="regAnak6_11" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm min-h-[40px]" />
-            </div>
-            <div>
-              <label for="regAnak12_17" class="block text-xs font-bold text-[#111222] mb-1">Jumlah anak diasuh 12-17 thn <span class="text-[#FF5515]">*</span></label>
-              <input type="number" id="regAnak12_17" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm min-h-[40px]" />
-            </div>
-          </div>
-        </div>
-        <!-- Section Anak (<= 18 Tahun) -->
-        <div id="sectionChildFields" class="hidden space-y-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <h4 class="text-sm font-extrabold uppercase tracking-wider text-[#111222]">3B. Informasi Lainnya - Anak <span class="text-[#FF5515]">*</span></h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="regDisabilitasAnak" class="block text-xs font-bold text-[#111222] mb-1">
-                Apakah anak memiliki kebutuhan khusus atau disabilitas yang perlu kami perhatikan selama kegiatan? <span class="text-[#FF5515]">*</span>
-              </label>
-              <select id="regDisabilitasAnak" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih --</option>
-                <option value="Tidak">Tidak</option>
-                <option value="Ya">Ya</option>
-              </select>
-            </div>
-            <div>
-              <label for="regWakilAnak" class="block text-xs font-bold text-[#111222] mb-1">Apakah wakil anak? <span class="text-[#FF5515]">*</span></label>
-              <select id="regWakilAnak" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]">
-                <option value="">-- Pilih --</option>
-                <option value="Tidak">Tidak</option>
-                <option value="Ya">Ya</option>
-              </select>
-            </div>
-            <div id="wrapIdnSponsor" class="hidden">
-              <label for="regIdnSponsor" class="block text-xs font-bold text-[#111222] mb-1">IDN Sponsor <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regIdnSponsor" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]" />
-            </div>
-            <div>
-              <label for="regInstansiAnak" class="block text-xs font-bold text-[#111222] mb-1">Asal Instansi <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regInstansiAnak" placeholder='cth: Forum Anak atau "Tidak Ada"' class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]" />
-            </div>
-            <div>
-              <label for="regJabatanAnak" class="block text-xs font-bold text-[#111222] mb-1">Jabatan di Instansi <span class="text-[#FF5515]">*</span></label>
-              <input type="text" id="regJabatanAnak" placeholder='cth: Ketua atau "Tidak Ada"' class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm min-h-[42px]" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#111222] mb-1.5">Bantuan Proteksi Sosial (Social Protection) yang diterima dalam keluarga <span class="text-[#FF5515]">*</span></label>
-            <div class="space-y-1.5 text-xs">
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-anak accent-[#FF5515]" value="Transfer tunai atau bantuan pangan (PKH, BLT, BPNT atau sembako desa)" /> Transfer tunai atau bantuan pangan (PKH, BLT, BPNT atau sembako desa)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-anak accent-[#FF5515]" value="Layanan kesehatan (KIS, BPJS Kesehatan, Kartu Disabilitas)" /> Layanan kesehatan (KIS, BPJS Kesehatan, Kartu Disabilitas)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-anak accent-[#FF5515]" value="Bantuan pendidikan (PIP, Sekolah Rakyat, KJP)" /> Bantuan pendidikan (PIP, Sekolah Rakyat, KJP)</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="social-prot-anak accent-[#FF5515]" value="Tidak ada satupun" /> Tidak ada satupun</label>
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#111222] mb-1.5">Kondisi kerentanan anak/keluarga (boleh pilih lebih dari satu) <span class="text-[#FF5515]">*</span></label>
-            <div class="space-y-1.5 text-xs">
-              <label class="flex items-center gap-2"><input type="checkbox" class="vuln-anak accent-[#FF5515]" value="Kesulitan ekonomi" /> Kesulitan ekonomi</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="vuln-anak accent-[#FF5515]" value="Mengalami kekerasan atau dimanfaatkan orang lain" /> Mengalami kekerasan atau dimanfaatkan orang lain</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="vuln-anak accent-[#FF5515]" value="Diperlakukan berbeda atau dikucilkan" /> Diperlakukan berbeda atau dikucilkan</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="vuln-anak accent-[#FF5515]" value="Terdampak bencana atau tinggal di lokasi berisiko" /> Terdampak bencana atau tinggal di lokasi berisiko</label>
-              <label class="flex items-center gap-2"><input type="checkbox" class="vuln-anak accent-[#FF5515]" value="Tidak ada kondisi kerentanan" /> Tidak ada kondisi kerentanan</label>
-            </div>
-          </div>
-          <!-- Form WGQ Anak: Muncul hanya jika Disabilitas Anak = Ya -->
-          <div id="wrapWgqFormAnak" class="hidden p-4 rounded-xl bg-white border border-orange-200 space-y-3">
-            <h5 class="text-xs font-extrabold uppercase tracking-wider text-[#FF5515]">Form WGQ (Washington Group Questions) - Anak <span class="text-[#FF5515]">*</span></h5>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <div>
-                <label for="wgqKacamata" class="block font-bold mb-1">Apakah anak menggunakan kacamata?</label>
-                <select id="wgqKacamata" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Ya">Ya</option>
-                  <option value="Tidak">Tidak</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqKesulitanMelihatKacamata" class="block font-bold mb-1">Jika YA (kacamata): kesulitan melihat?</label>
-                <select id="wgqKesulitanMelihatKacamata" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqKesulitanMelihat" class="block font-bold mb-1">Jika TIDAK (kacamata): kesulitan melihat?</label>
-                <select id="wgqKesulitanMelihat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqKesulitanMendengar" class="block font-bold mb-1">Apakah anak memiliki kesulitan mendengar?</label>
-                <select id="wgqKesulitanMendengar" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Ya">Ya</option>
-                  <option value="Tidak">Tidak</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqAlatDengarStatus" class="block font-bold mb-1">Kesulitan mendengar (dengan/tanpa alat bantu dengar)</label>
-                <select id="wgqAlatDengarStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqBahasaIsyarat" class="block font-bold mb-1">Apakah anak menggunakan Bahasa Isyarat?</label>
-                <select id="wgqBahasaIsyarat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Ya">Ya</option>
-                  <option value="Tidak">Tidak</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqKesulitanBerjalanUmum" class="block font-bold mb-1">Kesulitan berjalan dibanding anak seusianya?</label>
-                <select id="wgqKesulitanBerjalanUmum" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqAlatBantuJalan" class="block font-bold mb-1">Menggunakan alat bantu jalan / bantuan orang lain?</label>
-                <select id="wgqAlatBantuJalan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Ya">Ya</option>
-                  <option value="Tidak">Tidak</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqJenisAlatJalan" class="block font-bold mb-1">Jenis alat bantu jalan</label>
-                <select id="wgqJenisAlatJalan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Walking Stick (tongkat)">Walking Stick (tongkat)</option>
-                  <option value="Walker or Zimmer Frame">Walker or Zimmer Frame</option>
-                  <option value="Crutches">Crutches</option>
-                  <option value="Wheelchair or Scooter">Wheelchair or Scooter</option>
-                  <option value="Artificial limb (kaki/tangan palsu)">Artificial limb (kaki/tangan palsu)</option>
-                  <option value="Dengan bantuan orang lain">Dengan bantuan orang lain</option>
-                  <option value="Lainnya">Lainnya</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqKesulitanBerjalanAlat" class="block font-bold mb-1">Kesulitan berjalan dengan alat/bantuan tersebut?</label>
-                <select id="wgqKesulitanBerjalanAlat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqBicaraDalamRumah" class="block font-bold mb-1">Bicara: sulit dimengerti orang yang tinggal bersama anak?</label>
-                <select id="wgqBicaraDalamRumah" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqBicaraLuarRumah" class="block font-bold mb-1">Bicara: sulit dimengerti orang yang tidak tinggal bersama anak?</label>
-                <select id="wgqBicaraLuarRumah" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqMotorikHalus" class="block font-bold mb-1">Kesulitan mengambil/memungut benda kecil dengan tangan?</label>
-                <select id="wgqMotorikHalus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-              <div>
-                <label for="wgqMengurusDiri" class="block font-bold mb-1">Kesulitan mengurus diri sendiri (makan/berpakaian)?</label>
-                <select id="wgqMengurusDiri" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white min-h-[40px]">
-                  <option value="">-- Pilih --</option>
-                  <option value="Tidak ada kesulitan">Tidak ada kesulitan</option>
-                  <option value="Sedikit/beberapa kesulitan">Sedikit/beberapa kesulitan</option>
-                  <option value="Banyak kesulitan">Banyak kesulitan</option>
-                  <option value="Tidak bisa sama sekali">Tidak bisa sama sekali</option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Tanda Tangan pada Form Registrasi -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-bold text-[#111222]">Tanda Tangan Digital <span class="text-[#FF5515]">*</span></label>
-            <button type="button" id="btnClearRegSignature" class="text-xs font-bold text-[#FF5515] hover:underline px-2 py-1">Hapus Tanda Tangan</button>
-          </div>
-          <div class="rounded-xl border-2 border-dashed border-slate-300 bg-white overflow-hidden">
-            <canvas id="regSignatureCanvas" class="signature-canvas w-full h-40 block"></canvas>
-          </div>
-        </div>
-        <div id="regErrorMsg" class="hidden text-xs font-semibold text-[#FF5515]"></div>
-        <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
-          <button type="button" id="btnCancelRegistrationModal" class="px-5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 min-h-[44px]">
-            Batal
-          </button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#FF5515] hover:bg-[#E5470C] text-white text-xs font-extrabold uppercase tracking-wide min-h-[44px]">
-            Simpan Registrasi &amp; Absen
-          </button>
-        </div>
-      </form>
-    </section>
-  </main>
-
-  <section id="adminFullPageView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
       <div class="bg-[#111222] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="text-[11px] font-bold uppercase tracking-wider text-[#FF5515]">Halaman Internal Petugas</span>
           <h2 id="adminPageTitle" class="text-base sm:text-lg font-bold">Login Admin &amp; Super Admin</h2>
         </div>
-        <button type="button" id="btnBackToPublicPage" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#1B1D36] hover:bg-[#FF5515] text-white border border-slate-700 transition min-h-[40px]">
-          <span>&larr; Kembali ke Form Absensi</span>
-        </button>
+        <a
+          id="btnBackToPublicPage"
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#1B1D36] hover:bg-[#FF5515] text-white border border-slate-700 transition min-h-[40px]"
+        >
+          <span>&larr; Ke Form Absensi</span>
+        </a>
       </div>
+
       <div id="adminLoginView" class="p-5 sm:p-8 max-w-md mx-auto space-y-4">
         <form id="adminLoginForm" class="space-y-4">
           <div>
@@ -904,6 +318,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
           </button>
         </form>
       </div>
+
       <div id="adminDashboardView" class="hidden p-4 sm:p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div class="text-xs sm:text-sm">
@@ -914,12 +329,14 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
             Keluar
           </button>
         </div>
+
         <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           <button type="button" data-admin-tab="tabMonitoring" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-[#111222] text-white min-h-[42px]">Dashboard Monitoring</button>
           <button type="button" data-admin-tab="tabKegiatan" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[42px]">Manajemen Kegiatan</button>
           <button type="button" data-admin-tab="tabBranding" class="admin-tab-btn hidden super-only-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[42px]">Nama &amp; Logo Aplikasi</button>
           <button type="button" data-admin-tab="tabHakAkses" class="admin-tab-btn hidden super-only-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 min-h-[42px]">Hak Akses Admin</button>
         </div>
+
         <div id="tabMonitoring" class="admin-tab-panel space-y-5">
           <div id="adminEventsSummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           <div id="selectedEventAttendeesBox" class="hidden rounded-xl border border-slate-200 bg-white p-4 space-y-4">
@@ -999,6 +416,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
             </div>
           </div>
         </div>
+
         <div id="tabKegiatan" class="admin-tab-panel hidden space-y-4">
           <form id="addEventForm" class="grid grid-cols-1 sm:grid-cols-6 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div class="sm:col-span-2">
@@ -1011,11 +429,11 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
             </div>
             <div>
               <label for="newEventStartDateInput" class="block text-[11px] font-bold text-[#111222] mb-1">Tanggal Mulai</label>
-              <input type="date" id="newEventStartDateInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs min-h-[42px]" />
+              <input type="date" id="newEventStartDateInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs min-h-[42px]" />
             </div>
             <div>
               <label for="newEventEndDateInput" class="block text-[11px] font-bold text-[#111222] mb-1">Tanggal Selesai</label>
-              <input type="date" id="newEventEndDateInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs min-h-[42px]" />
+              <input type="date" id="newEventEndDateInput" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs min-h-[42px]" />
             </div>
             <div class="sm:col-span-6 flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/80">
               <span class="text-[11px] text-slate-600">Isi <b>Tanggal Mulai</b> saja untuk 1 hari, atau isi keduanya untuk rentang tanggal (penanda di Monitoring).</span>
@@ -1024,6 +442,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
           </form>
           <div id="adminEventManageList" class="space-y-2.5"></div>
         </div>
+
         <div id="tabBranding" class="admin-tab-panel hidden space-y-4">
           <form id="brandingForm" class="space-y-4 max-w-xl">
             <div>
@@ -1038,6 +457,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#FF5515] hover:bg-[#E5470C] text-white text-sm font-bold min-h-[44px]">Simpan Pengaturan Aplikasi</button>
           </form>
         </div>
+
         <div id="tabHakAkses" class="admin-tab-panel hidden space-y-4">
           <form id="addAdminUserForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
             <input type="email" id="newAdminEmail" required placeholder="email@domain.org" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm min-h-[44px]" />
@@ -1053,7 +473,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
         </div>
       </div>
     </div>
-  </section>
+  </main>
 
   <footer class="bg-[#111222] text-slate-400 text-xs py-5 px-4 mt-10">
     <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
@@ -1063,25 +483,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
   </footer>
 
   <script>
-    const KELURAHAN_BY_KEC = {
-      "Cilincing": ["Cilincing", "Kalibaru", "Marunda", "Semper Barat", "Semper Timur", "Sukapura", "Rorotan"],
-      "Koja": ["Koja", "Lagoa", "Rawa Badak Selatan", "Rawa Badak Utara", "Tugu Selatan", "Tugu Utara"],
-      "Kelapa Gading": ["Kelapa Gading Barat", "Kelapa Gading Timur", "Pegangsaan Dua"],
-      "Penjaringan": ["Kamal Muara", "Kapuk Muara", "Pejagalan", "Penjaringan", "Pluit"],
-      "Tanjung Priok": ["Kebon Bawang", "Papanggo", "Sungai Bambu", "Sunter Agung", "Sunter Jaya", "Tanjung Priok", "Warakas"]
-    };
-
-    const appState = {
+    const adminState = {
       isSimulation: typeof google === "undefined",
-      consentGiven: false,
-      currentView: "consent",
-      selectedParticipant: null,
-      savedParticipantSignature: "",
-      useManualSignatureOverride: false,
       loggedAdmin: null,
       selectedAdminEventName: "",
       selectedAttendeeIds: new Set(),
       pendingBulkEditType: "",
+      webAppUrl: "",
       db: {
         peserta: [
           {
@@ -1156,358 +564,44 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       }
     };
 
-    let sigPad = null;
-    let regSigPad = null;
-
-    function createSignaturePad(canvasId, clearBtnId) {
-      const canvas = document.getElementById(canvasId);
-      const clearBtn = document.getElementById(clearBtnId);
-      if (!canvas) return null;
-      const ctx = canvas.getContext("2d");
-      let drawing = false;
-      let hasStrokes = false;
-
-      const resize = () => {
-        const rect = canvas.getBoundingClientRect();
-        const ratio = Math.max(window.devicePixelRatio || 1, 1);
-        const w = Math.max(rect.width, 280);
-        const h = Math.max(rect.height, 150);
-        if (canvas.width === Math.round(w * ratio) && canvas.height === Math.round(h * ratio)) return;
-        const snapshot = hasStrokes ? canvas.toDataURL() : null;
-        canvas.width = Math.round(w * ratio);
-        canvas.height = Math.round(h * ratio);
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.scale(ratio, ratio);
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.lineWidth = 2.4;
-        ctx.strokeStyle = "#111222";
-        if (snapshot) {
-          const img = new Image();
-          img.onload = () => ctx.drawImage(img, 0, 0, w, h);
-          img.src = snapshot;
-        }
-      };
-
-      const getPos = (e) => {
-        const rect = canvas.getBoundingClientRect();
-        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
-        return { x: clientX - rect.left, y: clientY - rect.top };
-      };
-
-      const startDraw = (e) => {
-        e.preventDefault();
-        drawing = true;
-        const pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-      };
-
-      const moveDraw = (e) => {
-        if (!drawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
-        hasStrokes = true;
-      };
-
-      const endDraw = () => {
-        if (!drawing) return;
-        drawing = false;
-        ctx.closePath();
-      };
-
-      canvas.addEventListener("mousedown", startDraw);
-      canvas.addEventListener("mousemove", moveDraw);
-      window.addEventListener("mouseup", endDraw);
-      canvas.addEventListener("touchstart", startDraw, { passive: false });
-      canvas.addEventListener("touchmove", moveDraw, { passive: false });
-      canvas.addEventListener("touchend", endDraw);
-      window.addEventListener("resize", resize);
-      setTimeout(resize, 60);
-
-      const clear = () => {
-        const rect = canvas.getBoundingClientRect();
-        ctx.clearRect(0, 0, Math.max(rect.width, canvas.width), Math.max(rect.height, canvas.height));
-        hasStrokes = false;
-      };
-
-      if (clearBtn) {
-        clearBtn.addEventListener("click", clear);
-      }
-
-      return {
-        clear,
-        resize,
-        isEmpty: () => !hasStrokes,
-        toDataURL: () => (hasStrokes ? canvas.toDataURL("image/png") : "")
-      };
+    function getFormOnlyUrl() {
+      return new URL("index.html", window.location.href).href;
     }
 
-    function navigateView(viewName, pushHistory = true) {
-      const publicView = document.getElementById("publicPageView");
-      const adminView = document.getElementById("adminFullPageView");
-      const consentSec = document.getElementById("consentSection");
-      const step2Sec = document.getElementById("stepTwoChoicesSection");
-      const attSec = document.getElementById("attendanceSection");
-      const regSec = document.getElementById("registrationSection");
-
-      appState.currentView = viewName;
-
-      if (viewName === "admin") {
-        if (publicView) publicView.classList.add("hidden");
-        if (adminView) adminView.classList.remove("hidden");
-      } else {
-        if (adminView) adminView.classList.add("hidden");
-        if (publicView) publicView.classList.remove("hidden");
-        if (consentSec) consentSec.classList.toggle("hidden", viewName !== "consent");
-        if (step2Sec) step2Sec.classList.toggle("hidden", viewName !== "step2");
-        if (attSec) attSec.classList.toggle("hidden", viewName !== "attendance");
-        if (regSec) regSec.classList.toggle("hidden", viewName !== "register");
-
-        if (viewName === "attendance" && sigPad) {
-          setTimeout(() => sigPad.resize(), 60);
-        }
-        if (viewName === "register" && regSigPad) {
-          setTimeout(() => regSigPad.resize(), 60);
-        }
-      }
-
-      if (pushHistory && window.history && typeof window.history.pushState === "function") {
-        window.history.pushState({ view: viewName }, "", `#${viewName}`);
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function getAdminOnlyUrl() {
+      return new URL("admin.html", window.location.href).href;
     }
 
-    function initHistoryNavigation() {
-      if (window.history && typeof window.history.replaceState === "function") {
-        window.history.replaceState({ view: "consent" }, "", "#consent");
+    function syncPortalLinks() {
+      const formUrl = getFormOnlyUrl();
+      const formLinkEl = document.getElementById("linkToPublicForm");
+      const backFormEl = document.getElementById("btnBackToPublicPage");
+      if (formLinkEl) {
+        formLinkEl.href = formUrl;
+        formLinkEl.target = "_blank";
+        formLinkEl.rel = "noopener noreferrer";
       }
-      window.addEventListener("popstate", (e) => {
-        const targetView = (e.state && e.state.view) || (appState.consentGiven ? "step2" : "consent");
-        navigateView(targetView, false);
-      });
-    }
-
-    function initConsentFlow() {
-      const chk = document.getElementById("checkboxConsent");
-      const err = document.getElementById("consentError");
-      const badge = document.getElementById("consentStatusBadge");
-      const btnContinue = document.getElementById("btnContinueConsent");
-      const btnReg = document.getElementById("btnChoiceRegister");
-      const btnAtt = document.getElementById("btnChoiceAttendance");
-      const btnBackStep2 = document.getElementById("btnBackToStepTwo");
-
-      if (chk) {
-        chk.addEventListener("change", () => {
-          if (chk.checked && err) err.classList.add("hidden");
-        });
-      }
-
-      if (btnContinue) {
-        btnContinue.addEventListener("click", () => {
-          if (!chk || !chk.checked) {
-            if (err) err.classList.remove("hidden");
-            return;
-          }
-          appState.consentGiven = true;
-          if (err) err.classList.add("hidden");
-          if (badge) {
-            badge.textContent = "Disetujui";
-            badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0";
-          }
-          navigateView("step2", true);
-        });
-      }
-
-      if (btnReg) {
-        btnReg.addEventListener("click", () => navigateView("register", true));
-      }
-      if (btnAtt) {
-        btnAtt.addEventListener("click", () => navigateView("attendance", true));
-      }
-      if (btnBackStep2) {
-        btnBackStep2.addEventListener("click", () => navigateView("step2", true));
+      if (backFormEl) {
+        backFormEl.href = formUrl;
       }
     }
 
-    function normalizeSigDataUrl(rawSig) {
-      const val = String(rawSig || "").trim();
-      if (!val) return "";
-      if (val.startsWith("data:image/")) return val;
-      if (/^[A-Za-z0-9+/=]+$/.test(val) && val.length > 50) {
-        return `data:image/png;base64,${val}`;
+    function copyTextToClipboard(text, successTitle, successMessage) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      tempInput.setAttribute("readonly", "");
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMessage, successTitle);
+      } catch (e) {
+        showToast(`Salin link berikut secara manual:\n${text}`, successTitle);
+      } finally {
+        document.body.removeChild(tempInput);
       }
-      return val;
-    }
-
-    function getParticipantSavedSignature(p) {
-      if (!p) return "";
-      const directSig = normalizeSigDataUrl(p.Tanda_Tangan_Base64);
-      if (directSig) return directSig;
-      const matches = (appState.db.absensi || []).filter(a => {
-        if (p.ID_Peserta && a.ID_Peserta === p.ID_Peserta && a.Tanda_Tangan_Base64) return true;
-        return String(a.Nama_Lengkap || "").trim().toLowerCase() === String(p.Nama_Lengkap || "").trim().toLowerCase() &&
-               String(a.Nomor_WA_HP || "").replace(/\D/g, "") === String(p.Nomor_WA_HP || "").replace(/\D/g, "") &&
-               Boolean(a.Tanda_Tangan_Base64);
-      });
-      if (matches.length > 0) {
-        return normalizeSigDataUrl(matches[matches.length - 1].Tanda_Tangan_Base64);
-      }
-      return "";
-    }
-
-    function resetAttendanceSignatureDisplay() {
-      appState.savedParticipantSignature = "";
-      appState.useManualSignatureOverride = false;
-      const savedBox = document.getElementById("savedSignatureBox");
-      const savedImg = document.getElementById("savedSignaturePreviewImg");
-      const manualBox = document.getElementById("manualSignatureBox");
-      const clearBtn = document.getElementById("btnClearSignature");
-      if (savedBox) savedBox.classList.add("hidden");
-      if (savedImg) savedImg.src = "";
-      if (manualBox) manualBox.classList.remove("hidden");
-      if (clearBtn) clearBtn.classList.remove("hidden");
-      if (sigPad) {
-        sigPad.clear();
-        sigPad.resize();
-      }
-    }
-
-    function applySavedSignatureForAttendance(sigUrl) {
-      const savedBox = document.getElementById("savedSignatureBox");
-      const savedImg = document.getElementById("savedSignaturePreviewImg");
-      const manualBox = document.getElementById("manualSignatureBox");
-      const clearBtn = document.getElementById("btnClearSignature");
-      if (sigUrl) {
-        appState.savedParticipantSignature = sigUrl;
-        appState.useManualSignatureOverride = false;
-        if (savedImg) savedImg.src = sigUrl;
-        if (savedBox) savedBox.classList.remove("hidden");
-        if (manualBox) manualBox.classList.add("hidden");
-        if (clearBtn) clearBtn.classList.add("hidden");
-      } else {
-        resetAttendanceSignatureDisplay();
-      }
-    }
-
-    function selectParticipantForAttendance(p) {
-      appState.selectedParticipant = p;
-      const input = document.getElementById("searchParticipantInput");
-      const dropdown = document.getElementById("autocompleteDropdown");
-      const clearBtn = document.getElementById("btnClearSelectedParticipant");
-      const notFoundBox = document.getElementById("notFoundParticipantBox");
-      const card = document.getElementById("selectedParticipantCard");
-      if (input) input.value = p.Nama_Lengkap || "";
-      if (dropdown) dropdown.classList.add("hidden");
-      if (notFoundBox) notFoundBox.classList.add("hidden");
-      if (clearBtn) clearBtn.classList.remove("hidden");
-      if (card) {
-        card.classList.remove("hidden");
-        document.getElementById("cardParticipantId").textContent = p.ID_Peserta || "-";
-        document.getElementById("cardParticipantName").textContent = p.Nama_Lengkap || "-";
-        document.getElementById("cardParticipantGender").textContent = p.Jenis_Kelamin || "-";
-        document.getElementById("cardParticipantAgeCat").textContent = `${p.Usia || "-"} thn (${p.Kategori_Usia || "-"})`;
-        document.getElementById("cardParticipantPhone").textContent = p.Nomor_WA_HP || "-";
-        document.getElementById("cardParticipantKelurahan").textContent = p.Kelurahan || "-";
-        document.getElementById("cardParticipantRtRw").textContent = `${p.RT || "-"} / ${p.RW || "-"}`;
-      }
-      const existingSig = getParticipantSavedSignature(p);
-      applySavedSignatureForAttendance(existingSig);
-    }
-
-    function initAutocomplete() {
-      const input = document.getElementById("searchParticipantInput");
-      const dropdown = document.getElementById("autocompleteDropdown");
-      const clearBtn = document.getElementById("btnClearSelectedParticipant");
-      const notFoundBox = document.getElementById("notFoundParticipantBox");
-      const card = document.getElementById("selectedParticipantCard");
-      const btnManualSig = document.getElementById("btnUseManualSignature");
-      if (!input || !dropdown) return;
-      if (btnManualSig) {
-        btnManualSig.addEventListener("click", () => {
-          appState.useManualSignatureOverride = true;
-          const savedBox = document.getElementById("savedSignatureBox");
-          const manualBox = document.getElementById("manualSignatureBox");
-          const clearSigBtn = document.getElementById("btnClearSignature");
-          if (savedBox) savedBox.classList.add("hidden");
-          if (manualBox) manualBox.classList.remove("hidden");
-          if (clearSigBtn) clearSigBtn.classList.remove("hidden");
-          if (sigPad) {
-            sigPad.clear();
-            sigPad.resize();
-          }
-        });
-      }
-      let searchTimer;
-      input.addEventListener("input", () => {
-        clearTimeout(searchTimer);
-        const q = input.value.trim().toLowerCase();
-        appState.selectedParticipant = null;
-        resetAttendanceSignatureDisplay();
-        if (card) card.classList.add("hidden");
-        if (clearBtn) clearBtn.classList.toggle("hidden", q.length === 0);
-        if (q.length < 2) {
-          dropdown.classList.add("hidden");
-          if (notFoundBox) notFoundBox.classList.add("hidden");
-          return;
-        }
-        const showMatches = (matches) => {
-        if (matches.length === 0) {
-          dropdown.classList.add("hidden");
-          if (notFoundBox) notFoundBox.classList.remove("hidden");
-        } else {
-          if (notFoundBox) notFoundBox.classList.add("hidden");
-          dropdown.innerHTML = "";
-          matches.slice(0, 12).forEach(p => {
-            const item = document.createElement("button");
-            item.type = "button";
-            item.className = "w-full text-left px-4 py-2.5 hover:bg-orange-50 border-b border-slate-100 last:border-b-0 text-xs transition";
-            item.innerHTML = `
-              <div class="font-bold text-[#111222]">${p.Nama_Lengkap}</div>
-              <div class="text-slate-500">${p.Kelurahan || "-"} (RT ${p.RT || "-"}/RW ${p.RW || "-"}) • ${p.Usia || "-"} thn</div>
-            `;
-            item.addEventListener("click", () => selectParticipantForAttendance(p));
-            dropdown.appendChild(item);
-          });
-          dropdown.classList.remove("hidden");
-        }
-        };
-        if (appState.isSimulation || appState.loggedAdmin) {
-          showMatches((appState.db.peserta || []).filter(p =>
-            String(p.Nama_Lengkap || "").toLowerCase().includes(q)));
-          return;
-        }
-        dropdown.classList.add("hidden");
-        if (notFoundBox) notFoundBox.classList.add("hidden");
-        if (q.length < 3) return;
-        searchTimer = setTimeout(() => {
-          google.script.run
-            .withSuccessHandler(res => {
-              if (res && res.success && input.value.trim().toLowerCase() === q) showMatches(res.results);
-            })
-            .searchParticipant(q);
-        }, 400);
-      });
-      if (clearBtn) {
-        clearBtn.addEventListener("click", () => {
-          input.value = "";
-          appState.selectedParticipant = null;
-          resetAttendanceSignatureDisplay();
-          clearBtn.classList.add("hidden");
-          dropdown.classList.add("hidden");
-          if (card) card.classList.add("hidden");
-          if (notFoundBox) notFoundBox.classList.add("hidden");
-          input.focus();
-        });
-      }
-      document.addEventListener("click", (e) => {
-        if (!dropdown.contains(e.target) && e.target !== input) {
-          dropdown.classList.add("hidden");
-        }
-      });
     }
 
     function startLoading(msg) {
@@ -1613,208 +707,6 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       }
     }
 
-    function executeBulkUpdate(updateType, newValue) {
-      const ids = Array.from(appState.selectedAttendeeIds || []).filter(Boolean);
-      if (ids.length === 0 || !newValue) return;
-      const labelAksi = updateType === "KEPESERTAAN" ? "Jenis Kepesertaan" : "Jenis Kelamin";
-
-      if (appState.isSimulation) {
-        const idSet = new Set(ids);
-        const affectedPesertaIds = new Set();
-        (appState.db.absensi || []).forEach(a => {
-          if (idSet.has(a.ID_Absensi)) {
-            if (a.ID_Peserta) affectedPesertaIds.add(a.ID_Peserta);
-            if (updateType === "KEPESERTAAN") {
-              a.Kategori_Kehadiran = newValue;
-            }
-          }
-        });
-        (appState.db.peserta || []).forEach(p => {
-          if (affectedPesertaIds.has(p.ID_Peserta)) {
-            if (updateType === "KEPESERTAAN") {
-              p.Kategori_Peserta = newValue;
-            } else if (updateType === "JENIS_KELAMIN") {
-              p.Jenis_Kelamin = newValue;
-            }
-          }
-        });
-        renderUI();
-        showToast(`${labelAksi} untuk ${ids.length} data terpilih berhasil diubah menjadi "${newValue}".`, "Berhasil");
-      } else {
-        startLoading(`Memperbarui ${labelAksi} untuk ${ids.length} data...`);
-        runGsActionWithRetry("bulkUpdateAttendeesAction", [
-          (appState.loggedAdmin && appState.loggedAdmin.Email) || "",
-          ids,
-          updateType,
-          newValue
-        ], {
-          maxRetries: 3,
-          baseDelayMs: 900,
-          onRetryMessage: (msg) => setLoadingText(msg)
-        })
-          .then(res => {
-            if (!res || !res.success) {
-              endLoading();
-              showToast((res && res.message) || `Gagal mengubah ${labelAksi}.`, "Gagal");
-              return;
-            }
-            loadData(true, () => {
-              showToast(res.message || `${labelAksi} berhasil diperbarui.`, "Berhasil");
-            });
-          })
-          .catch(err => {
-            endLoading();
-            showToast((err && err.message) || "Terjadi kesalahan saat memperbarui data.", "Error");
-          });
-      }
-    }
-
-    function openBulkEditSelectModal(updateType) {
-      const count = appState.selectedAttendeeIds.size;
-      if (count === 0) return;
-      appState.pendingBulkEditType = updateType;
-
-      const modal = document.getElementById("bulkEditSelectModal");
-      const titleEl = document.getElementById("bulkEditModalTitle");
-      const subEl = document.getElementById("bulkEditModalSubtitle");
-      const labelEl = document.getElementById("bulkEditSelectLabel");
-      const selectEl = document.getElementById("bulkEditValueSelect");
-      if (!modal || !selectEl) return;
-
-      selectEl.innerHTML = "";
-      if (updateType === "KEPESERTAAN") {
-        if (titleEl) titleEl.textContent = "Ubah Jenis Kepesertaan";
-        if (subEl) subEl.textContent = `Pilih jenis kepesertaan baru untuk ${count} peserta yang dicentang.`;
-        if (labelEl) labelEl.textContent = "Jenis Kepesertaan Baru";
-        ["Peserta", "Fasilitator (Narasumber/Pemberi Materi)"].forEach(val => {
-          const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = val;
-          selectEl.appendChild(opt);
-        });
-      } else {
-        if (titleEl) titleEl.textContent = "Ubah Jenis Kelamin";
-        if (subEl) subEl.textContent = `Pilih jenis kelamin baru untuk ${count} peserta yang dicentang.`;
-        if (labelEl) labelEl.textContent = "Jenis Kelamin Baru";
-        ["Laki-laki", "Perempuan"].forEach(val => {
-          const opt = document.createElement("option");
-          opt.value = val;
-          opt.textContent = val;
-          selectEl.appendChild(opt);
-        });
-      }
-      modal.classList.remove("hidden");
-    }
-
-    function initBulkEditSelectModal() {
-      const modal = document.getElementById("bulkEditSelectModal");
-      const btnClose = document.getElementById("btnCloseBulkEditModal");
-      const btnCancel = document.getElementById("btnCancelBulkEdit");
-      const btnProceed = document.getElementById("btnProceedBulkEdit");
-      const selectEl = document.getElementById("bulkEditValueSelect");
-      const closeModal = () => {
-        if (modal) modal.classList.add("hidden");
-      };
-      if (btnClose) btnClose.addEventListener("click", closeModal);
-      if (btnCancel) btnCancel.addEventListener("click", closeModal);
-      if (btnProceed) {
-        btnProceed.addEventListener("click", () => {
-          const chosenVal = selectEl ? selectEl.value : "";
-          const actionType = appState.pendingBulkEditType;
-          const count = appState.selectedAttendeeIds.size;
-          if (!chosenVal || !actionType || count === 0) return;
-          closeModal();
-          const labelAksi = actionType === "KEPESERTAAN" ? "Jenis Kepesertaan" : "Jenis Kelamin";
-          openConfirmActionModal({
-            variant: "primary",
-            title: `Konfirmasi Ubah ${labelAksi}`,
-            message: `Apakah Anda sudah yakin ingin mengubah ${labelAksi} menjadi "${chosenVal}" untuk ${count} data yang dicentang?`,
-            confirmLabel: "Ya, Yakin",
-            onConfirm: () => executeBulkUpdate(actionType, chosenVal)
-          });
-        });
-      }
-    }
-
-    function setTodayDateDefault() {
-      const today = new Date().toISOString().split("T")[0];
-      const evDate = document.getElementById("eventDateInput");
-      const regDate = document.getElementById("regEventDate");
-      if (evDate && !evDate.value) evDate.value = today;
-      if (regDate && !regDate.value) regDate.value = today;
-    }
-
-    function formatDateIndoShort(isoDate) {
-      const val = String(isoDate || "").trim();
-      if (!val) return "";
-      const dateOnly = val.includes("T") ? val.split("T")[0] : val.split(" ")[0];
-      const parts = dateOnly.split("-");
-      if (parts.length !== 3) return val;
-      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-      const mIdx = parseInt(parts[1], 10) - 1;
-      return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
-    }
-
-    function normalizeIsoDateOnly(rawVal) {
-      const val = String(rawVal || "").trim();
-      if (!val) return "";
-      return val.includes("T") ? val.split("T")[0] : val.split(" ")[0];
-    }
-
-    function formatEventScheduleLabel(ev, attendees) {
-      const start = String((ev && ev.Tanggal_Mulai) || "").trim();
-      const end = String((ev && ev.Tanggal_Selesai) || "").trim();
-      if (start && end && start !== end) {
-        return `${formatDateIndoShort(start)} – ${formatDateIndoShort(end)}`;
-      }
-      if (start) {
-        return formatDateIndoShort(start);
-      }
-      const recordedDates = Array.from(
-        new Set((attendees || []).map(a => String(a.Tanggal_Kegiatan || "").trim()).filter(Boolean))
-      ).sort();
-      if (recordedDates.length > 1) {
-        return `${formatDateIndoShort(recordedDates[0])} – ${formatDateIndoShort(recordedDates[recordedDates.length - 1])}`;
-      }
-      if (recordedDates.length === 1) {
-        return formatDateIndoShort(recordedDates[0]);
-      }
-      return "Tanggal belum diatur";
-    }
-
-    function populateEventDropdowns() {
-      const activeEvents = (appState.db.kegiatan || []).filter(
-        ev => String(ev.Status_Aktif || "Aktif").trim() !== "Nonaktif"
-      );
-      ["eventSelect", "regEventSelect"].forEach(id => {
-        const sel = document.getElementById(id);
-        if (!sel) return;
-        const currentVal = sel.value;
-        sel.innerHTML = `<option value="">-- Pilih Judul Kegiatan --</option>`;
-        activeEvents.forEach(ev => {
-          const opt = document.createElement("option");
-          opt.value = ev.Nama_Kegiatan;
-          opt.textContent = ev.Nama_Kegiatan;
-          opt.dataset.id = ev.ID_Kegiatan || "";
-          opt.dataset.lokasi = ev.Lokasi_Kegiatan || "";
-          sel.appendChild(opt);
-        });
-        if (currentVal && activeEvents.some(ev => ev.Nama_Kegiatan === currentVal)) {
-          sel.value = currentVal;
-        } else {
-          sel.value = "";
-          if (id === "eventSelect") {
-            const locEl = document.getElementById("eventLocationInput");
-            if (locEl) locEl.value = "";
-          }
-          if (id === "regEventSelect") {
-            const regLocEl = document.getElementById("regEventLocation");
-            if (regLocEl) regLocEl.value = "";
-          }
-        }
-      });
-    }
-
     function runGsActionWithRetry(methodName, argsArray, options = {}) {
       const maxRetries = options.maxRetries !== undefined ? options.maxRetries : 3;
       const baseDelayMs = options.baseDelayMs || 900;
@@ -1872,437 +764,173 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       });
     }
 
-    function syncKelurahanOptions() {
-      const kecSel = document.getElementById("regKecamatan");
-      const kelSel = document.getElementById("regKelurahan");
-      if (!kecSel || !kelSel) return;
-      const list = KELURAHAN_BY_KEC[kecSel.value] || [];
-      kelSel.innerHTML = `<option value="">-- Pilih Kelurahan --</option>`;
-      list.forEach(k => {
-        const opt = document.createElement("option");
-        opt.value = k;
-        opt.textContent = k;
-        kelSel.appendChild(opt);
-      });
-    }
+    function executeBulkUpdate(updateType, newValue) {
+      const ids = Array.from(adminState.selectedAttendeeIds || []).filter(Boolean);
+      if (ids.length === 0 || !newValue) return;
+      const labelAksi = updateType === "KEPESERTAAN" ? "Jenis Kepesertaan" : "Jenis Kelamin";
 
-    function syncWgqVisibility() {
-      const disAnak = document.getElementById("regDisabilitasAnak");
-      const wgqBox = document.getElementById("wrapWgqFormAnak");
-      if (!disAnak || !wgqBox) return;
-      if (disAnak.value === "Ya") {
-        wgqBox.classList.remove("hidden");
-      } else {
-        wgqBox.classList.add("hidden");
-        wgqBox.querySelectorAll("select").forEach(s => { s.value = ""; });
-      }
-    }
-
-    function syncAgeSections() {
-      const usiaInput = document.getElementById("regUsia");
-      const adultSec = document.getElementById("sectionAdultFields");
-      const childSec = document.getElementById("sectionChildFields");
-      if (!usiaInput || !adultSec || !childSec) return;
-      const rawVal = String(usiaInput.value || "").trim();
-      if (rawVal === "" || Number.isNaN(Number(rawVal))) {
-        adultSec.classList.add("hidden");
-        childSec.classList.add("hidden");
-        return;
-      }
-      const usiaNum = Number(rawVal);
-      const isChild = usiaNum <= 18;
-      if (isChild) {
-        adultSec.classList.add("hidden");
-        childSec.classList.remove("hidden");
-        syncWgqVisibility();
-      } else {
-        childSec.classList.add("hidden");
-        adultSec.classList.remove("hidden");
-        const wgqBox = document.getElementById("wrapWgqFormAnak");
-        if (wgqBox) wgqBox.classList.add("hidden");
-      }
-    }
-
-    function openRegistrationModal() {
-      navigateView("register", true);
-    }
-
-    function initRegistrationModal() {
-      const regSec = document.getElementById("registrationSection");
-      const btnOpen = document.getElementById("btnOpenRegistrationModal");
-      const btnClose = document.getElementById("btnCloseRegistrationModal");
-      const btnCancel = document.getElementById("btnCancelRegistrationModal");
-      if (btnOpen) btnOpen.addEventListener("click", openRegistrationModal);
-      const closeRegSection = () => {
-        if (regSec) regSec.classList.add("hidden");
-        if (window.history && window.history.state && window.history.state.view === "register") {
-          window.history.back();
-        } else {
-          navigateView("step2", false);
-        }
-      };
-      if (btnClose) btnClose.addEventListener("click", closeRegSection);
-      if (btnCancel) btnCancel.addEventListener("click", closeRegSection);
-      const regEvSel = document.getElementById("regEventSelect");
-      if (regEvSel) {
-        regEvSel.addEventListener("change", () => {
-          const opt = regEvSel.options[regEvSel.selectedIndex];
-          document.getElementById("regEventLocation").value = (opt && opt.dataset.lokasi) || "";
-        });
-      }
-      const kecSel = document.getElementById("regKecamatan");
-      if (kecSel) kecSel.addEventListener("change", syncKelurahanOptions);
-      const usiaInput = document.getElementById("regUsia");
-      if (usiaInput) {
-        usiaInput.addEventListener("input", syncAgeSections);
-        usiaInput.addEventListener("change", syncAgeSections);
-        usiaInput.addEventListener("keyup", syncAgeSections);
-      }
-      const disDewasa = document.getElementById("regDisabilitasDewasa");
-      if (disDewasa) {
-        disDewasa.addEventListener("change", () => {
-          document.getElementById("wrapJenisDisabilitasDewasa").classList.toggle("hidden", disDewasa.value !== "Ya");
-        });
-      }
-      const disAnak = document.getElementById("regDisabilitasAnak");
-      if (disAnak) disAnak.addEventListener("change", syncWgqVisibility);
-      const wakilAnak = document.getElementById("regWakilAnak");
-      if (wakilAnak) {
-        wakilAnak.addEventListener("change", () => {
-          document.getElementById("wrapIdnSponsor").classList.toggle("hidden", wakilAnak.value !== "Ya");
-        });
-      }
-      document.getElementById("registrationForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const errEl = document.getElementById("regErrorMsg");
-        const evSel = document.getElementById("regEventSelect");
-        const evOpt = evSel.options[evSel.selectedIndex];
-        const nama = document.getElementById("regNamaLengkap").value.trim();
-        const jk = document.getElementById("regJenisKelamin").value;
-        const usia = document.getElementById("regUsia").value;
-        const kec = document.getElementById("regKecamatan").value;
-        const kel = document.getElementById("regKelurahan").value;
-        const rt = document.getElementById("regRT").value.trim();
-        const rw = document.getElementById("regRW").value.trim();
-        const wa = document.getElementById("regWA").value.trim();
-        const tglKegiatan = document.getElementById("regEventDate").value;
-        if (!evSel.value || !tglKegiatan || !nama || !jk || usia === "" || !kec || !kel || !rt || !rw || !wa || !regSigPad || regSigPad.isEmpty()) {
-          errEl.textContent = "Harap lengkapi Judul Kegiatan, Tanggal Kegiatan, biodata wajib, dan Tanda Tangan.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-        const isChild = Number(usia) <= 18;
-        const socialChecks = Array.from(document.querySelectorAll(isChild ? ".social-prot-anak:checked" : ".social-prot-dewasa:checked")).map(c => c.value);
-        const vulnChecks = Array.from(document.querySelectorAll(".vuln-anak:checked")).map(c => c.value);
-        if (!isChild) {
-          const disDewasaVal = document.getElementById("regDisabilitasDewasa").value;
-          const jenisDisVal = document.getElementById("regJenisDisabilitas").value;
-          const instDewasaVal = document.getElementById("regInstansiDewasa").value.trim();
-          const jabDewasaVal = document.getElementById("regJabatanDewasa").value.trim();
-          const a05 = document.getElementById("regAnak0_5").value;
-          const a611 = document.getElementById("regAnak6_11").value;
-          const a1217 = document.getElementById("regAnak12_17").value;
-          if (
-            !disDewasaVal ||
-            (disDewasaVal === "Ya" && !jenisDisVal) ||
-            !instDewasaVal ||
-            !jabDewasaVal ||
-            socialChecks.length === 0 ||
-            a05 === "" ||
-            a611 === "" ||
-            a1217 === ""
-          ) {
-            errEl.textContent = "Harap lengkapi seluruh bagian 3A. Informasi Lainnya - Dewasa.";
-            errEl.classList.remove("hidden");
-            return;
-          }
-        } else {
-          const disAnakVal = document.getElementById("regDisabilitasAnak").value;
-          const wakilAnakVal = document.getElementById("regWakilAnak").value;
-          const idnSponsorVal = document.getElementById("regIdnSponsor").value.trim();
-          const instAnakVal = document.getElementById("regInstansiAnak").value.trim();
-          const jabAnakVal = document.getElementById("regJabatanAnak").value.trim();
-          if (
-            !disAnakVal ||
-            !wakilAnakVal ||
-            (wakilAnakVal === "Ya" && !idnSponsorVal) ||
-            !instAnakVal ||
-            !jabAnakVal ||
-            socialChecks.length === 0 ||
-            vulnChecks.length === 0
-          ) {
-            errEl.textContent = "Harap lengkapi seluruh bagian 3B. Informasi Lainnya - Anak.";
-            errEl.classList.remove("hidden");
-            return;
-          }
-          if (disAnakVal === "Ya") {
-            const wgqRequiredIds = [
-              "wgqKacamata", "wgqKesulitanMendengar", "wgqAlatDengarStatus",
-              "wgqBahasaIsyarat", "wgqKesulitanBerjalanUmum", "wgqAlatBantuJalan",
-              "wgqBicaraDalamRumah", "wgqBicaraLuarRumah", "wgqMotorikHalus", "wgqMengurusDiri"
-            ];
-            const kacamataVal = document.getElementById("wgqKacamata").value;
-            const lihatVal = kacamataVal === "Ya"
-              ? document.getElementById("wgqKesulitanMelihatKacamata").value
-              : document.getElementById("wgqKesulitanMelihat").value;
-            const alatJalanVal = document.getElementById("wgqAlatBantuJalan").value;
-            const jenisAlatVal = document.getElementById("wgqJenisAlatJalan").value;
-            const sulitJalanAlatVal = document.getElementById("wgqKesulitanBerjalanAlat").value;
-            const hasMissingWgq = wgqRequiredIds.some(id => !document.getElementById(id).value) ||
-              !lihatVal ||
-              (alatJalanVal === "Ya" && (!jenisAlatVal || !sulitJalanAlatVal));
-            if (hasMissingWgq) {
-              errEl.textContent = "Harap lengkapi seluruh pertanyaan pada Form WGQ Anak.";
-              errEl.classList.remove("hidden");
-              return;
+      if (adminState.isSimulation) {
+        const idSet = new Set(ids);
+        const affectedPesertaIds = new Set();
+        (adminState.db.absensi || []).forEach(a => {
+          if (idSet.has(a.ID_Absensi)) {
+            if (a.ID_Peserta) affectedPesertaIds.add(a.ID_Peserta);
+            if (updateType === "KEPESERTAAN") {
+              a.Kategori_Kehadiran = newValue;
             }
           }
-        }
-        errEl.classList.add("hidden");
-        const payload = {
-          Nama_Kegiatan: evSel.value,
-          ID_Kegiatan: (evOpt && evOpt.dataset.id) || "",
-          Lokasi_Kegiatan: document.getElementById("regEventLocation").value,
-          Tanggal_Kegiatan: tglKegiatan,
-          Nama_Lengkap: nama,
-          Jenis_Kelamin: jk,
-          Nama_Kepala_Keluarga: document.getElementById("regNamaKK").value.trim(),
-          Usia: usia,
-          Kecamatan: kec,
-          Kelurahan: kel,
-          RT: rt,
-          RW: rw,
-          Nomor_WA_HP: wa,
-          Kategori_Peserta: document.getElementById("regKategoriPeserta").value,
-          Disabilitas: isChild ? (document.getElementById("regDisabilitasAnak").value || "Tidak") : document.getElementById("regDisabilitasDewasa").value,
-          Jenis_Disabilitas_Dewasa: isChild ? "" : document.getElementById("regJenisDisabilitas").value,
-          Asal_Instansi: isChild ? document.getElementById("regInstansiAnak").value.trim() : document.getElementById("regInstansiDewasa").value.trim(),
-          Jabatan_Instansi: isChild ? document.getElementById("regJabatanAnak").value.trim() : document.getElementById("regJabatanDewasa").value.trim(),
-          Bantuan_Proteksi_Sosial: socialChecks.join("; "),
-          Anak_Usia_0_5: isChild ? "" : document.getElementById("regAnak0_5").value,
-          Anak_Usia_6_11: isChild ? "" : document.getElementById("regAnak6_11").value,
-          Anak_Usia_12_17: isChild ? "" : document.getElementById("regAnak12_17").value,
-          Wakil_Anak: isChild ? document.getElementById("regWakilAnak").value : "",
-          IDN_Sponsor: isChild ? document.getElementById("regIdnSponsor").value.trim() : "",
-          Kondisi_Kerentanan_Anak: isChild ? vulnChecks.join("; ") : "",
-          WGQ_Kacamata: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqKacamata").value : "",
-          WGQ_Kesulitan_Melihat: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? (document.getElementById("wgqKesulitanMelihat").value || document.getElementById("wgqKesulitanMelihatKacamata").value) : "",
-          WGQ_Kesulitan_Mendengar: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqKesulitanMendengar").value : "",
-          WGQ_Alat_Dengar_Status: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqAlatDengarStatus").value : "",
-          WGQ_Bahasa_Isyarat: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqBahasaIsyarat").value : "",
-          WGQ_Kesulitan_Berjalan_Umum: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqKesulitanBerjalanUmum").value : "",
-          WGQ_Alat_Bantu_Jalan: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqAlatBantuJalan").value : "",
-          WGQ_Jenis_Alat_Jalan: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqJenisAlatJalan").value : "",
-          WGQ_Kesulitan_Berjalan_Alat: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqKesulitanBerjalanAlat").value : "",
-          WGQ_Bicara_Dalam_Rumah: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqBicaraDalamRumah").value : "",
-          WGQ_Bicara_Luar_Rumah: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqBicaraLuarRumah").value : "",
-          WGQ_Motorik_Halus: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqMotorikHalus").value : "",
-          WGQ_Mengurus_Diri: (isChild && document.getElementById("regDisabilitasAnak").value === "Ya") ? document.getElementById("wgqMengurusDiri").value : "",
-          Tanda_Tangan_Base64: regSigPad.toDataURL()
-        };
-
-        // Validasi pencegahan double registrasi: tolak jika SEMUA data peserta sama persis
-        const normStr = (v) => String(v === undefined || v === null ? "" : v).trim().replace(/\s+/g, " ").toLowerCase();
-        const normDigits = (v) => String(v === undefined || v === null ? "" : v).replace(/\D/g, "");
-        const isExactDuplicateParticipant = (appState.db.peserta || []).some(existing => {
-          return (
-            normStr(existing.Nama_Lengkap) === normStr(payload.Nama_Lengkap) &&
-            normStr(existing.Jenis_Kelamin) === normStr(payload.Jenis_Kelamin) &&
-            normStr(existing.Nama_Kepala_Keluarga) === normStr(payload.Nama_Kepala_Keluarga) &&
-            String(Number(existing.Usia || 0)) === String(Number(payload.Usia || 0)) &&
-            normStr(existing.Kecamatan) === normStr(payload.Kecamatan) &&
-            normStr(existing.Kelurahan) === normStr(payload.Kelurahan) &&
-            normStr(existing.RT) === normStr(payload.RT) &&
-            normStr(existing.RW) === normStr(payload.RW) &&
-            normDigits(existing.Nomor_WA_HP) === normDigits(payload.Nomor_WA_HP) &&
-            normStr(existing.Kategori_Peserta) === normStr(payload.Kategori_Peserta) &&
-            normStr(existing.Disabilitas) === normStr(payload.Disabilitas) &&
-            normStr(existing.Jenis_Disabilitas_Dewasa) === normStr(payload.Jenis_Disabilitas_Dewasa) &&
-            normStr(existing.Asal_Instansi) === normStr(payload.Asal_Instansi) &&
-            normStr(existing.Jabatan_Instansi) === normStr(payload.Jabatan_Instansi) &&
-            normStr(existing.Bantuan_Proteksi_Sosial) === normStr(payload.Bantuan_Proteksi_Sosial) &&
-            normStr(existing.Anak_Usia_0_5) === normStr(payload.Anak_Usia_0_5) &&
-            normStr(existing.Anak_Usia_6_11) === normStr(payload.Anak_Usia_6_11) &&
-            normStr(existing.Anak_Usia_12_17) === normStr(payload.Anak_Usia_12_17) &&
-            normStr(existing.Wakil_Anak) === normStr(payload.Wakil_Anak) &&
-            normStr(existing.IDN_Sponsor) === normStr(payload.IDN_Sponsor) &&
-            normStr(existing.Kondisi_Kerentanan_Anak) === normStr(payload.Kondisi_Kerentanan_Anak) &&
-            normStr(existing.WGQ_Kacamata) === normStr(payload.WGQ_Kacamata) &&
-            normStr(existing.WGQ_Kesulitan_Melihat) === normStr(payload.WGQ_Kesulitan_Melihat) &&
-            normStr(existing.WGQ_Kesulitan_Mendengar) === normStr(payload.WGQ_Kesulitan_Mendengar) &&
-            normStr(existing.WGQ_Alat_Dengar_Status) === normStr(payload.WGQ_Alat_Dengar_Status) &&
-            normStr(existing.WGQ_Bahasa_Isyarat) === normStr(payload.WGQ_Bahasa_Isyarat) &&
-            normStr(existing.WGQ_Kesulitan_Berjalan_Umum) === normStr(payload.WGQ_Kesulitan_Berjalan_Umum) &&
-            normStr(existing.WGQ_Alat_Bantu_Jalan) === normStr(payload.WGQ_Alat_Bantu_Jalan) &&
-            normStr(existing.WGQ_Jenis_Alat_Jalan) === normStr(payload.WGQ_Jenis_Alat_Jalan) &&
-            normStr(existing.WGQ_Kesulitan_Berjalan_Alat) === normStr(payload.WGQ_Kesulitan_Berjalan_Alat) &&
-            normStr(existing.WGQ_Bicara_Dalam_Rumah) === normStr(payload.WGQ_Bicara_Dalam_Rumah) &&
-            normStr(existing.WGQ_Bicara_Luar_Rumah) === normStr(payload.WGQ_Bicara_Luar_Rumah) &&
-            normStr(existing.WGQ_Motorik_Halus) === normStr(payload.WGQ_Motorik_Halus) &&
-            normStr(existing.WGQ_Mengurus_Diri) === normStr(payload.WGQ_Mengurus_Diri)
-          );
         });
-
-        if (isExactDuplicateParticipant) {
-          const dupMsg = "Registrasi ditolak: Seluruh data peserta yang Anda masukkan sudah terdaftar persis di sistem. Silakan gunakan menu 'Absensi Daftar Hadir' untuk mencatat kehadiran.";
-          errEl.textContent = dupMsg;
-          errEl.classList.remove("hidden");
-          showToast(dupMsg, "Registrasi Ditolak (Data Duplikat)", "error");
-          return;
-        }
-
-        const submitBtn = e.target.querySelector('button[type="submit"]');
-        if (submitBtn) submitBtn.disabled = true;
-        startLoading("Menyimpan registrasi & mencatat kehadiran...");
-        if (appState.isSimulation) {
-          const idPeserta = "REG-" + Date.now();
-          const newP = Object.assign({ ID_Peserta: idPeserta, Kategori_Usia: isChild ? "Anak (<= 18 Tahun)" : "Dewasa (> 18 Tahun)" }, payload);
-          appState.db.peserta.push(newP);
-          appState.db.absensi.push({
-            ID_Absensi: "ABS-" + Date.now(),
-            ID_Peserta: idPeserta,
-            Nama_Lengkap: nama,
-            Kelurahan: kel,
-            RT: rt,
-            RW: rw,
-            Nomor_WA_HP: wa,
-            ID_Kegiatan: payload.ID_Kegiatan,
-            Nama_Kegiatan: payload.Nama_Kegiatan,
-            Lokasi_Kegiatan: payload.Lokasi_Kegiatan,
-            Tanggal_Kegiatan: payload.Tanggal_Kegiatan,
-            Kategori_Kehadiran: payload.Kategori_Peserta,
-            Tanda_Tangan_Base64: payload.Tanda_Tangan_Base64
-          });
-          document.getElementById("registrationForm").reset();
-          regSigPad.clear();
-          syncAgeSections();
-          renderUI();
-          navigateView("step2", false);
-          if (submitBtn) submitBtn.disabled = false;
-          endLoading();
-          showToast("Registrasi berhasil & otomatis tercatat hadir di monitoring!");
-        } else {
-          runGsActionWithRetry("registerNewParticipant", [payload], {
-            maxRetries: 3,
-            baseDelayMs: 900,
-            onRetryMessage: (retryMsg) => setLoadingText(retryMsg)
-          })
-            .then(res => {
-              if (!res || !res.success) {
-                if (submitBtn) submitBtn.disabled = false;
-                endLoading();
-                const rejectMsg = (res && res.message) || "Gagal menyimpan.";
-                errEl.textContent = rejectMsg;
-                errEl.classList.remove("hidden");
-                showToast(rejectMsg, "Registrasi Ditolak", "error");
-                return;
-              }
-              document.getElementById("registrationForm").reset();
-              regSigPad.clear();
-              syncAgeSections();
-              navigateView("step2", false);
-              loadData(true, () => {
-                if (submitBtn) submitBtn.disabled = false;
-                showToast(res.message || "Registrasi & absensi berhasil disimpan!");
-              });
-            })
-            .catch(err => {
-              if (submitBtn) submitBtn.disabled = false;
+        (adminState.db.peserta || []).forEach(p => {
+          if (affectedPesertaIds.has(p.ID_Peserta)) {
+            if (updateType === "KEPESERTAAN") {
+              p.Kategori_Peserta = newValue;
+            } else if (updateType === "JENIS_KELAMIN") {
+              p.Jenis_Kelamin = newValue;
+            }
+          }
+        });
+        renderUI();
+        showToast(`${labelAksi} untuk ${ids.length} data terpilih berhasil diubah menjadi "${newValue}".`, "Berhasil");
+      } else {
+        startLoading(`Memperbarui ${labelAksi} untuk ${ids.length} data...`);
+        runGsActionWithRetry("bulkUpdateAttendeesAction", [
+          (adminState.loggedAdmin && adminState.loggedAdmin.Email) || "",
+          ids,
+          updateType,
+          newValue
+        ], {
+          maxRetries: 3,
+          baseDelayMs: 900,
+          onRetryMessage: (msg) => setLoadingText(msg)
+        })
+          .then(res => {
+            if (!res || !res.success) {
               endLoading();
-              errEl.textContent = (err && err.message) || "Terjadi kesalahan saat mengirim registrasi.";
-              errEl.classList.remove("hidden");
+              showToast((res && res.message) || `Gagal mengubah ${labelAksi}.`, "Gagal");
+              return;
+            }
+            loadData(true, () => {
+              showToast(res.message || `${labelAksi} berhasil diperbarui.`, "Berhasil");
             });
-        }
-      });
+          })
+          .catch(err => {
+            endLoading();
+            showToast((err && err.message) || "Terjadi kesalahan saat memperbarui data.", "Error");
+          });
+      }
     }
 
-    function initAttendanceForm() {
-      document.getElementById("eventSelect").addEventListener("change", (e) => {
-        const opt = e.target.options[e.target.selectedIndex];
-        document.getElementById("eventLocationInput").value = (opt && opt.dataset.lokasi) || "";
-      });
-      document.getElementById("attendanceForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const evSel = document.getElementById("eventSelect");
-        const evOpt = evSel.options[evSel.selectedIndex];
-        const tgl = document.getElementById("eventDateInput").value;
-        const usingSavedSig = Boolean(appState.savedParticipantSignature) && !appState.useManualSignatureOverride;
-        const finalSignature = usingSavedSig
-          ? appState.savedParticipantSignature
-          : (sigPad && !sigPad.isEmpty() ? sigPad.toDataURL() : "");
+    function openBulkEditSelectModal(updateType) {
+      const count = adminState.selectedAttendeeIds.size;
+      if (count === 0) return;
+      adminState.pendingBulkEditType = updateType;
 
-        if (!appState.selectedParticipant || !evSel.value || !tgl || !finalSignature) {
-          showToast("Lengkapi nama peserta terdaftar, kegiatan, tanggal, dan tanda tangan.", "Perhatian", "error");
-          return;
-        }
-        const p = appState.selectedParticipant;
-        const attData = {
-          ID_Peserta: p.ID_Peserta,
-          Nama_Lengkap: p.Nama_Lengkap,
-          Jenis_Kelamin: p.Jenis_Kelamin || "",
-          Kelurahan: p.Kelurahan || "",
-          RT: p.RT || "",
-          RW: p.RW || "",
-          Nomor_WA_HP: p.Nomor_WA_HP || "",
-          ID_Kegiatan: (evOpt && evOpt.dataset.id) || "",
-          Nama_Kegiatan: evSel.value,
-          Lokasi_Kegiatan: document.getElementById("eventLocationInput").value,
-          Tanggal_Kegiatan: tgl,
-          Kategori_Kehadiran: p.Kategori_Peserta || "Peserta",
-          Tanda_Tangan_Base64: finalSignature
-        };
-        const submitAttBtn = document.getElementById("btnSubmitAttendance");
-        if (submitAttBtn) submitAttBtn.disabled = true;
-        startLoading("Mencatat kehadiran...");
-        if (appState.isSimulation) {
-          appState.db.absensi.push(Object.assign({ ID_Absensi: "ABS-" + Date.now() }, attData));
-          document.getElementById("attendanceForm").reset();
-          document.getElementById("selectedParticipantCard").classList.add("hidden");
-          appState.selectedParticipant = null;
-          resetAttendanceSignatureDisplay();
-          setTodayDateDefault();
-          renderUI();
-          if (submitAttBtn) submitAttBtn.disabled = false;
-          endLoading();
-          showToast("Kehadiran berhasil dicatat!");
-        } else {
-          runGsActionWithRetry("submitAttendanceRecord", [attData], {
-            maxRetries: 3,
-            baseDelayMs: 900,
-            onRetryMessage: (retryMsg) => setLoadingText(retryMsg)
-          })
-            .then(res => {
-              if (res && res.success) {
-                document.getElementById("attendanceForm").reset();
-                document.getElementById("selectedParticipantCard").classList.add("hidden");
-                appState.selectedParticipant = null;
-                resetAttendanceSignatureDisplay();
-                setTodayDateDefault();
-                loadData(true, () => {
-                  if (submitAttBtn) submitAttBtn.disabled = false;
-                  showToast(res.message || "Kehadiran berhasil dicatat!");
-                });
-              } else {
-                if (submitAttBtn) submitAttBtn.disabled = false;
-                endLoading();
-                showToast((res && res.message) || "Gagal mencatat absensi.");
-              }
-            })
-            .catch(err => {
-              if (submitAttBtn) submitAttBtn.disabled = false;
-              endLoading();
-              showToast((err && err.message) || "Gagal mencatat absensi setelah beberapa percobaan.");
-            });
-        }
-      });
+      const modal = document.getElementById("bulkEditSelectModal");
+      const titleEl = document.getElementById("bulkEditModalTitle");
+      const subEl = document.getElementById("bulkEditModalSubtitle");
+      const labelEl = document.getElementById("bulkEditSelectLabel");
+      const selectEl = document.getElementById("bulkEditValueSelect");
+      if (!modal || !selectEl) return;
+
+      selectEl.innerHTML = "";
+      if (updateType === "KEPESERTAAN") {
+        if (titleEl) titleEl.textContent = "Ubah Jenis Kepesertaan";
+        if (subEl) subEl.textContent = `Pilih jenis kepesertaan baru untuk ${count} peserta yang dicentang.`;
+        if (labelEl) labelEl.textContent = "Jenis Kepesertaan Baru";
+        ["Peserta", "Fasilitator (Narasumber/Pemberi Materi)"].forEach(val => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = val;
+          selectEl.appendChild(opt);
+        });
+      } else {
+        if (titleEl) titleEl.textContent = "Ubah Jenis Kelamin";
+        if (subEl) subEl.textContent = `Pilih jenis kelamin baru untuk ${count} peserta yang dicentang.`;
+        if (labelEl) labelEl.textContent = "Jenis Kelamin Baru";
+        ["Laki-laki", "Perempuan"].forEach(val => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = val;
+          selectEl.appendChild(opt);
+        });
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function initBulkEditSelectModal() {
+      const modal = document.getElementById("bulkEditSelectModal");
+      const btnClose = document.getElementById("btnCloseBulkEditModal");
+      const btnCancel = document.getElementById("btnCancelBulkEdit");
+      const btnProceed = document.getElementById("btnProceedBulkEdit");
+      const selectEl = document.getElementById("bulkEditValueSelect");
+      const closeModal = () => {
+        if (modal) modal.classList.add("hidden");
+      };
+      if (btnClose) btnClose.addEventListener("click", closeModal);
+      if (btnCancel) btnCancel.addEventListener("click", closeModal);
+      if (btnProceed) {
+        btnProceed.addEventListener("click", () => {
+          const chosenVal = selectEl ? selectEl.value : "";
+          const actionType = adminState.pendingBulkEditType;
+          const count = adminState.selectedAttendeeIds.size;
+          if (!chosenVal || !actionType || count === 0) return;
+          closeModal();
+          const labelAksi = actionType === "KEPESERTAAN" ? "Jenis Kepesertaan" : "Jenis Kelamin";
+          openConfirmActionModal({
+            variant: "primary",
+            title: `Konfirmasi Ubah ${labelAksi}`,
+            message: `Apakah Anda sudah yakin ingin mengubah ${labelAksi} menjadi "${chosenVal}" untuk ${count} data yang dicentang?`,
+            confirmLabel: "Ya, Yakin",
+            onConfirm: () => executeBulkUpdate(actionType, chosenVal)
+          });
+        });
+      }
+    }
+
+    function formatDateIndoShort(isoDate) {
+      const val = String(isoDate || "").trim();
+      if (!val) return "";
+      const dateOnly = val.includes("T") ? val.split("T")[0] : val.split(" ")[0];
+      const parts = dateOnly.split("-");
+      if (parts.length !== 3) return val;
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    function normalizeIsoDateOnly(rawVal) {
+      const val = String(rawVal || "").trim();
+      if (!val) return "";
+      return val.includes("T") ? val.split("T")[0] : val.split(" ")[0];
+    }
+
+    function formatEventScheduleLabel(ev, attendees) {
+      const start = String((ev && ev.Tanggal_Mulai) || "").trim();
+      const end = String((ev && ev.Tanggal_Selesai) || "").trim();
+      if (start && end && start !== end) {
+        return `${formatDateIndoShort(start)} – ${formatDateIndoShort(end)}`;
+      }
+      if (start) {
+        return formatDateIndoShort(start);
+      }
+      const recordedDates = Array.from(
+        new Set((attendees || []).map(a => String(a.Tanggal_Kegiatan || "").trim()).filter(Boolean))
+      ).sort();
+      if (recordedDates.length > 1) {
+        return `${formatDateIndoShort(recordedDates[0])} – ${formatDateIndoShort(recordedDates[recordedDates.length - 1])}`;
+      }
+      if (recordedDates.length === 1) {
+        return formatDateIndoShort(recordedDates[0]);
+      }
+      return "Tanggal belum diatur";
     }
 
     function getDetailedEventAttendees(eventName) {
       const pesertaMap = {};
-      (appState.db.peserta || []).forEach(p => {
+      (adminState.db.peserta || []).forEach(p => {
         if (p.ID_Peserta) pesertaMap[p.ID_Peserta] = p;
       });
-      return (appState.db.absensi || [])
+      return (adminState.db.absensi || [])
         .filter(a => a.Nama_Kegiatan === eventName)
         .map(a => Object.assign({}, pesertaMap[a.ID_Peserta] || {}, a))
         .sort((x, y) => String(x.Nama_Lengkap || "").localeCompare(String(y.Nama_Lengkap || ""), "id"));
@@ -2319,13 +947,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     }
 
     function exportCompleteData(format) {
-      const evName = appState.selectedAdminEventName;
+      const evName = adminState.selectedAdminEventName;
       if (!evName) return;
       const scopeEl = document.getElementById("exportScopeSelect");
       const exportScope = (scopeEl && scopeEl.value) || "all";
       const isMonitoringOnly = exportScope === "monitoring";
       const rows = getDetailedEventAttendees(evName);
-      const eventObj = (appState.db.kegiatan || []).find(ev => ev.Nama_Kegiatan === evName) || {};
+      const eventObj = (adminState.db.kegiatan || []).find(ev => ev.Nama_Kegiatan === evName) || {};
       const eventLocationDefault = eventObj.Lokasi_Kegiatan || "";
       const eventDatesList = Array.from(
         new Set(rows.map(r => String(r.Tanggal_Kegiatan || "").trim()).filter(Boolean))
@@ -2535,7 +1163,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     function renderAdminMonitoring() {
       const grid = document.getElementById("adminEventsSummaryGrid");
       grid.innerHTML = "";
-      (appState.db.kegiatan || []).forEach(ev => {
+      (adminState.db.kegiatan || []).forEach(ev => {
         const attendees = getDetailedEventAttendees(ev.Nama_Kegiatan);
         const count = attendees.length;
         const scheduleLabel = formatEventScheduleLabel(ev, attendees);
@@ -2567,7 +1195,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
         const age0_5 = getAgeStats(0, 5);
         const age6_11 = getAgeStats(6, 11);
         const age12_18 = getAgeStats(12, 18);
-        const isSelectedCard = appState.selectedAdminEventName === ev.Nama_Kegiatan;
+        const isSelectedCard = adminState.selectedAdminEventName === ev.Nama_Kegiatan;
         const card = document.createElement("button");
         card.type = "button";
         card.className = `text-left p-4 rounded-xl border transition space-y-3 ${
@@ -2606,8 +1234,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
           </div>
         `;
         card.addEventListener("click", () => {
-          appState.selectedAdminEventName = ev.Nama_Kegiatan;
-          appState.selectedAttendeeIds.clear();
+          adminState.selectedAdminEventName = ev.Nama_Kegiatan;
+          adminState.selectedAttendeeIds.clear();
           renderAdminMonitoring();
           renderAttendeesTable();
         });
@@ -2619,15 +1247,15 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       const toolbar = document.getElementById("bulkActionToolbar");
       const countSpan = document.getElementById("selectedAttendeesCount");
       const selectAllChk = document.getElementById("selectAllAttendeesCheckbox");
-      const selectedCount = appState.selectedAttendeeIds.size;
+      const selectedCount = adminState.selectedAttendeeIds.size;
 
       if (countSpan) countSpan.textContent = String(selectedCount);
       if (toolbar) toolbar.classList.toggle("hidden", selectedCount === 0);
 
       if (selectAllChk) {
         const visibleIds = (visibleRows || []).map(r => r.ID_Absensi).filter(Boolean);
-        const allChecked = visibleIds.length > 0 && visibleIds.every(id => appState.selectedAttendeeIds.has(id));
-        const someChecked = visibleIds.some(id => appState.selectedAttendeeIds.has(id));
+        const allChecked = visibleIds.length > 0 && visibleIds.every(id => adminState.selectedAttendeeIds.has(id));
+        const someChecked = visibleIds.some(id => adminState.selectedAttendeeIds.has(id));
         selectAllChk.checked = allChecked;
         selectAllChk.indeterminate = !allChecked && someChecked;
       }
@@ -2636,10 +1264,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     function executeDeleteAttendees(idAbsensiList) {
       const ids = (idAbsensiList || []).filter(Boolean);
       if (ids.length === 0) return;
-      if (appState.isSimulation) {
+      if (adminState.isSimulation) {
         const idSet = new Set(ids);
-        appState.db.absensi = appState.db.absensi.filter(x => !idSet.has(x.ID_Absensi));
-        ids.forEach(id => appState.selectedAttendeeIds.delete(id));
+        adminState.db.absensi = adminState.db.absensi.filter(x => !idSet.has(x.ID_Absensi));
+        ids.forEach(id => adminState.selectedAttendeeIds.delete(id));
         renderUI();
         showToast(ids.length > 1 ? `${ids.length} data absensi berhasil dihapus.` : "Data absensi berhasil dihapus.", "Berhasil");
       } else {
@@ -2652,7 +1280,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
                 showToast(res.message || "Gagal menghapus data.", "Gagal");
                 return;
               }
-              appState.selectedAttendeeIds.delete(ids[0]);
+              adminState.selectedAttendeeIds.delete(ids[0]);
               loadData(true, () => {
                 showToast((res && res.message) || "Data absensi berhasil dihapus.", "Berhasil");
               });
@@ -2661,7 +1289,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
               endLoading();
               showToast(err.message || "Terjadi kesalahan.", "Error");
             })
-            .deleteAttendanceRecord(appState.loggedAdmin.Email, ids[0]);
+            .deleteAttendanceRecord(adminState.loggedAdmin.Email, ids[0]);
         } else {
           google.script.run
             .withSuccessHandler(res => {
@@ -2670,7 +1298,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
                 showToast(res.message || "Gagal menghapus data terpilih.", "Gagal");
                 return;
               }
-              ids.forEach(id => appState.selectedAttendeeIds.delete(id));
+              ids.forEach(id => adminState.selectedAttendeeIds.delete(id));
               loadData(true, () => {
                 showToast((res && res.message) || `${ids.length} data absensi berhasil dihapus.`, "Berhasil");
               });
@@ -2679,13 +1307,13 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
               endLoading();
               showToast(err.message || "Terjadi kesalahan.", "Error");
             })
-            .deleteMultipleAttendanceRecords(appState.loggedAdmin.Email, ids);
+            .deleteMultipleAttendanceRecords(adminState.loggedAdmin.Email, ids);
         }
       }
     }
 
     function renderAttendeesTable() {
-      const evName = appState.selectedAdminEventName;
+      const evName = adminState.selectedAdminEventName;
       const box = document.getElementById("selectedEventAttendeesBox");
       if (!evName) {
         box.classList.add("hidden");
@@ -2695,8 +1323,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       document.getElementById("selectedEventTitle").textContent = evName;
       const allEventRows = getDetailedEventAttendees(evName);
       const validIds = new Set(allEventRows.map(r => r.ID_Absensi));
-      Array.from(appState.selectedAttendeeIds).forEach(id => {
-        if (!validIds.has(id)) appState.selectedAttendeeIds.delete(id);
+      Array.from(adminState.selectedAttendeeIds).forEach(id => {
+        if (!validIds.has(id)) adminState.selectedAttendeeIds.delete(id);
       });
       const nameCountMap = {};
       allEventRows.forEach(item => {
@@ -2718,7 +1346,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
         const normName = String(r.Nama_Lengkap || "").trim().replace(/\s+/g, " ").toLowerCase();
         const dupTotal = normName ? (nameCountMap[normName] || 0) : 0;
         const isDuplicate = dupTotal > 1;
-        const isChecked = appState.selectedAttendeeIds.has(r.ID_Absensi);
+        const isChecked = adminState.selectedAttendeeIds.has(r.ID_Absensi);
         const usiaLabel = r.Usia !== undefined && r.Usia !== "" ? `${r.Usia} thn` : "-";
         const tr = document.createElement("tr");
         if (isChecked) {
@@ -2751,9 +1379,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
         chk.addEventListener("change", () => {
           const idAbs = chk.dataset.checkId;
           if (chk.checked) {
-            appState.selectedAttendeeIds.add(idAbs);
+            adminState.selectedAttendeeIds.add(idAbs);
           } else {
-            appState.selectedAttendeeIds.delete(idAbs);
+            adminState.selectedAttendeeIds.delete(idAbs);
           }
           renderAttendeesTable();
         });
@@ -2763,9 +1391,9 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       if (selectAllChk) {
         selectAllChk.onchange = () => {
           if (selectAllChk.checked) {
-            list.forEach(r => { if (r.ID_Absensi) appState.selectedAttendeeIds.add(r.ID_Absensi); });
+            list.forEach(r => { if (r.ID_Absensi) adminState.selectedAttendeeIds.add(r.ID_Absensi); });
           } else {
-            list.forEach(r => { if (r.ID_Absensi) appState.selectedAttendeeIds.delete(r.ID_Absensi); });
+            list.forEach(r => { if (r.ID_Absensi) adminState.selectedAttendeeIds.delete(r.ID_Absensi); });
           }
           renderAttendeesTable();
         };
@@ -2774,290 +1402,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       updateBulkActionsUI(list);
     }
 
-    function initAdminPortal() {
-      document.getElementById("btnOpenAdminModal").addEventListener("click", () => {
-        navigateView("admin", true);
-        if (appState.loggedAdmin) {
-          renderAdminMonitoring();
-          renderAdminEventManageList();
-          renderAdminUsersList();
-        }
-      });
-      document.getElementById("btnBackToPublicPage").addEventListener("click", () => {
-        if (window.history && window.history.length > 1) {
-          window.history.back();
-        } else {
-          navigateView("consent", true);
-        }
-      });
-      document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("adminEmailInput").value.trim();
-        const pass = document.getElementById("adminPassInput").value;
-        if (appState.isSimulation) {
-          appState.loggedAdmin = { Email: email, Nama_Admin: "Admin Simulasi", Role: "Super Admin" };
-          document.getElementById("adminLoginView").classList.add("hidden");
-          document.getElementById("adminDashboardView").classList.remove("hidden");
-          document.getElementById("loggedAdminInfo").textContent = `${appState.loggedAdmin.Nama_Admin} (${email})`;
-          document.getElementById("loggedAdminRoleBadge").textContent = "Super Admin";
-          document.querySelectorAll(".super-only-tab").forEach(el => el.classList.remove("hidden"));
-          renderAdminMonitoring();
-          renderAdminEventManageList();
-          renderAdminUsersList();
-          showToast(`Berhasil login sebagai ${appState.loggedAdmin.Role} (${appState.loggedAdmin.Nama_Admin}).`, "Login Berhasil");
-        } else {
-          startLoading("Memverifikasi akun...");
-          google.script.run
-            .withSuccessHandler(res => {
-              endLoading();
-              if (!res || !res.success) {
-                const err = document.getElementById("adminLoginError");
-                err.textContent = (res && res.message) || "Login gagal.";
-                err.classList.remove("hidden");
-                return;
-              }
-              appState.loggedAdmin = res.admin;
-              loadData(true);
-              document.getElementById("adminLoginView").classList.add("hidden");
-              document.getElementById("adminDashboardView").classList.remove("hidden");
-              document.getElementById("loggedAdminInfo").textContent = `${res.admin.Nama_Admin} (${res.admin.Email})`;
-              document.getElementById("loggedAdminRoleBadge").textContent = res.admin.Role;
-              if (res.admin.Role === "Super Admin") {
-                document.querySelectorAll(".super-only-tab").forEach(el => el.classList.remove("hidden"));
-              } else {
-                document.querySelectorAll(".super-only-tab").forEach(el => el.classList.add("hidden"));
-              }
-              renderAdminMonitoring();
-              renderAdminEventManageList();
-              renderAdminUsersList();
-              showToast(`Berhasil login sebagai ${res.admin.Role} (${res.admin.Nama_Admin}).`, "Login Berhasil");
-            })
-            .withFailureHandler(err => { endLoading(); showToast(err.message); })
-            .loginAdmin(email, pass);
-        }
-      });
-
-      const btnLogout = document.getElementById("btnLogoutAdmin");
-      if (btnLogout) {
-        btnLogout.addEventListener("click", () => {
-          const prevRole = (appState.loggedAdmin && appState.loggedAdmin.Role) || "Admin";
-          const prevName = (appState.loggedAdmin && appState.loggedAdmin.Nama_Admin) || "";
-          appState.loggedAdmin = null;
-          appState.selectedAdminEventName = "";
-          appState.selectedAttendeeIds.clear();
-          document.querySelectorAll(".super-only-tab").forEach(el => el.classList.add("hidden"));
-          document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
-          document.getElementById("tabMonitoring").classList.remove("hidden");
-          document.getElementById("selectedEventAttendeesBox").classList.add("hidden");
-          document.getElementById("adminDashboardView").classList.add("hidden");
-          document.getElementById("adminLoginView").classList.remove("hidden");
-          document.getElementById("adminLoginForm").reset();
-          document.getElementById("adminLoginError").classList.add("hidden");
-          showToast(
-            prevName ? `Anda (${prevRole} - ${prevName}) telah keluar dari sesi admin.` : `Anda (${prevRole}) telah keluar dari sesi admin.`,
-            "Logout Berhasil"
-          );
-        });
-      }
-
-      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const target = btn.dataset.adminTab;
-          document.querySelectorAll(".admin-tab-btn").forEach(b => {
-            b.classList.remove("bg-[#111222]", "text-white");
-            b.classList.add("bg-slate-100", "text-slate-700", "hover:bg-slate-200");
-          });
-          btn.classList.remove("bg-slate-100", "text-slate-700", "hover:bg-slate-200");
-          btn.classList.add("bg-[#111222]", "text-white");
-          document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
-          document.getElementById(target).classList.remove("hidden");
-          if (target === "tabKegiatan") {
-            renderAdminEventManageList();
-          }
-        });
-      });
-
-      document.getElementById("addEventForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nama = document.getElementById("newEventNameInput").value.trim();
-        const loc = document.getElementById("newEventLocationInput").value.trim();
-        const tglMulai = document.getElementById("newEventStartDateInput").value;
-        const tglSelesai = document.getElementById("newEventEndDateInput").value;
-        if (!nama) return;
-        if (tglMulai && tglSelesai && tglSelesai < tglMulai) {
-          showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.", "Perhatian");
-          return;
-        }
-        if (appState.isSimulation) {
-          appState.db.kegiatan.push({
-            ID_Kegiatan: "KEG-" + Date.now(),
-            Nama_Kegiatan: nama,
-            Lokasi_Kegiatan: loc,
-            Tanggal_Mulai: tglMulai || "",
-            Tanggal_Selesai: tglSelesai || "",
-            Status_Aktif: "Aktif"
-          });
-          document.getElementById("addEventForm").reset();
-          populateEventDropdowns();
-          renderAdminMonitoring();
-          renderAdminEventManageList();
-          showToast("Kegiatan ditambahkan.");
-        } else {
-          startLoading("Menyimpan kegiatan...");
-          google.script.run
-            .withSuccessHandler(() => {
-              document.getElementById("addEventForm").reset();
-              loadData(true, () => showToast("Kegiatan ditambahkan."));
-            })
-            .withFailureHandler(err => { endLoading(); showToast(err.message); })
-            .saveEventItem(appState.loggedAdmin.Email, nama, loc, tglMulai, tglSelesai);
-        }
-      });
-
-      document.getElementById("filterAttendeeSearch").addEventListener("input", renderAttendeesTable);
-
-      // Event listener untuk 3 tombol aksi saat data dicentang
-      document.getElementById("btnBulkChangeRole").addEventListener("click", () => {
-        openBulkEditSelectModal("KEPESERTAAN");
-      });
-
-      document.getElementById("btnBulkChangeGender").addEventListener("click", () => {
-        openBulkEditSelectModal("JENIS_KELAMIN");
-      });
-
-      document.getElementById("btnDeleteSelectedAttendees").addEventListener("click", () => {
-        const selectedIds = Array.from(appState.selectedAttendeeIds);
-        if (selectedIds.length === 0) return;
-        openConfirmActionModal({
-          variant: "danger",
-          title: "Konfirmasi Hapus Data",
-          message: `Apakah Anda sudah yakin ingin menghapus ${selectedIds.length} data kehadiran yang dicentang? Tindakan ini tidak dapat dibatalkan.`,
-          confirmLabel: "Ya, Hapus",
-          onConfirm: () => executeDeleteAttendees(selectedIds)
-        });
-      });
-
-      document.getElementById("btnExportCsv").addEventListener("click", () => exportCompleteData("csv"));
-      document.getElementById("btnExportExcel").addEventListener("click", () => exportCompleteData("excel"));
-      document.getElementById("btnExportPdf").addEventListener("click", () => exportCompleteData("pdf"));
-
-      const addAdminForm = document.getElementById("addAdminUserForm");
-      if (addAdminForm) {
-        addAdminForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const emailBaru = document.getElementById("newAdminEmail").value.trim().toLowerCase();
-          const namaBaru = document.getElementById("newAdminName").value.trim();
-          const passBaru = document.getElementById("newAdminPass").value.trim() || "WVIJakut2027";
-          const roleBaru = document.getElementById("newAdminRole").value || "Admin";
-          if (!emailBaru || !namaBaru) {
-            showToast("Email dan Nama Petugas wajib diisi.", "Perhatian");
-            return;
-          }
-          if (appState.isSimulation) {
-            const exists = (appState.db.admins || []).some(a => String(a.Email || "").toLowerCase() === emailBaru);
-            if (exists) {
-              showToast("Email admin sudah terdaftar.", "Gagal");
-              return;
-            }
-            appState.db.admins.push({
-              ID_Admin: "ADM-" + Date.now(),
-              Email: emailBaru,
-              Nama_Admin: namaBaru,
-              Role: roleBaru,
-              Status: "Aktif"
-            });
-            addAdminForm.reset();
-            renderAdminUsersList();
-            showToast(`Hak akses ${roleBaru} untuk ${namaBaru} berhasil ditambahkan.`, "Berhasil");
-          } else {
-            startLoading("Menambahkan hak akses admin...");
-            google.script.run
-              .withSuccessHandler(res => {
-                if (!res || !res.success) {
-                  endLoading();
-                  showToast((res && res.message) || "Gagal menambahkan admin.", "Gagal");
-                  return;
-                }
-                addAdminForm.reset();
-                loadData(true, () => {
-                  showToast(res.message || "Hak akses admin berhasil ditambahkan.", "Berhasil");
-                });
-              })
-              .withFailureHandler(err => {
-                endLoading();
-                showToast(err.message || "Terjadi kesalahan saat menyimpan admin.", "Error");
-              })
-              .manageAdminUsers(
-                (appState.loggedAdmin && appState.loggedAdmin.Email) || "",
-                "ADD",
-                {
-                  Email: emailBaru,
-                  Nama_Admin: namaBaru,
-                  Kode_Akses: passBaru,
-                  Role: roleBaru
-                }
-              );
-          }
-        });
-      }
-
-      const brandingForm = document.getElementById("brandingForm");
-      if (brandingForm) {
-        let pendingLogoDataUrl = "";
-        const logoInput = document.getElementById("settingLogoFileInput");
-        if (logoInput) {
-          logoInput.addEventListener("change", () => {
-            const file = logoInput.files && logoInput.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-              pendingLogoDataUrl = reader.result || "";
-              const preview = document.getElementById("settingLogoPreview");
-              if (preview && pendingLogoDataUrl) preview.src = pendingLogoDataUrl;
-            };
-            reader.readAsDataURL(file);
-          });
-        }
-        brandingForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const newName = document.getElementById("settingAppNameInput").value.trim();
-          if (!newName && !pendingLogoDataUrl) return;
-          if (appState.isSimulation) {
-            if (newName) appState.db.config.APP_NAME = newName;
-            if (pendingLogoDataUrl) appState.db.config.APP_LOGO = pendingLogoDataUrl;
-            renderUI();
-            showToast("Pengaturan nama & logo aplikasi diperbarui.", "Berhasil");
-          } else {
-            startLoading("Menyimpan pengaturan aplikasi...");
-            google.script.run
-              .withSuccessHandler(res => {
-                if (!res || !res.success) {
-                  endLoading();
-                  showToast((res && res.message) || "Gagal menyimpan pengaturan.", "Gagal");
-                  return;
-                }
-                loadData(true, () => {
-                  showToast(res.message || "Pengaturan aplikasi berhasil diperbarui.", "Berhasil");
-                });
-              })
-              .withFailureHandler(err => {
-                endLoading();
-                showToast(err.message || "Terjadi kesalahan.", "Error");
-              })
-              .updateAppBrandingWithLogo(
-                (appState.loggedAdmin && appState.loggedAdmin.Email) || "",
-                newName,
-                pendingLogoDataUrl
-              );
-          }
-        });
-      }
-    }
-
     function renderAdminEventManageList() {
       const listEl = document.getElementById("adminEventManageList");
       if (!listEl) return;
-      const events = appState.db.kegiatan || [];
+      const events = adminState.db.kegiatan || [];
       listEl.innerHTML = "";
       if (events.length === 0) {
         listEl.innerHTML = `<div class="text-xs text-slate-500 p-3 rounded-xl border border-slate-200 bg-slate-50">Belum ada data kegiatan.</div>`;
@@ -3119,7 +1467,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
         if (btnToggle) {
           btnToggle.addEventListener("click", () => {
             const nextStatus = isInactive ? "Aktif" : "Nonaktif";
-            if (appState.isSimulation) {
+            if (adminState.isSimulation) {
               ev.Status_Aktif = nextStatus;
               renderUI();
               showToast(
@@ -3146,7 +1494,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
                   showToast(err.message || "Terjadi kesalahan.", "Error");
                 })
                 .updateEventItem(
-                  (appState.loggedAdmin && appState.loggedAdmin.Email) || "",
+                  (adminState.loggedAdmin && adminState.loggedAdmin.Email) || "",
                   ev.ID_Kegiatan,
                   ev.Nama_Kegiatan,
                   ev.Lokasi_Kegiatan || "",
@@ -3185,19 +1533,19 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
               showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.", "Perhatian");
               return;
             }
-            if (appState.isSimulation) {
-              const targetIdx = (appState.db.kegiatan || []).findIndex(k => k.ID_Kegiatan === idKeg);
+            if (adminState.isSimulation) {
+              const targetIdx = (adminState.db.kegiatan || []).findIndex(k => k.ID_Kegiatan === idKeg);
               if (targetIdx !== -1) {
-                const namaLama = appState.db.kegiatan[targetIdx].Nama_Kegiatan;
-                appState.db.kegiatan[targetIdx].Nama_Kegiatan = namaBaru;
-                appState.db.kegiatan[targetIdx].Lokasi_Kegiatan = lokasiBaru;
-                appState.db.kegiatan[targetIdx].Status_Aktif = statusBaru;
-                appState.db.kegiatan[targetIdx].Tanggal_Mulai = tglMulaiBaru || "";
-                appState.db.kegiatan[targetIdx].Tanggal_Selesai = tglSelesaiBaru || "";
-                if (appState.selectedAdminEventName === namaLama) {
-                  appState.selectedAdminEventName = namaBaru;
+                const namaLama = adminState.db.kegiatan[targetIdx].Nama_Kegiatan;
+                adminState.db.kegiatan[targetIdx].Nama_Kegiatan = namaBaru;
+                adminState.db.kegiatan[targetIdx].Lokasi_Kegiatan = lokasiBaru;
+                adminState.db.kegiatan[targetIdx].Status_Aktif = statusBaru;
+                adminState.db.kegiatan[targetIdx].Tanggal_Mulai = tglMulaiBaru || "";
+                adminState.db.kegiatan[targetIdx].Tanggal_Selesai = tglSelesaiBaru || "";
+                if (adminState.selectedAdminEventName === namaLama) {
+                  adminState.selectedAdminEventName = namaBaru;
                 }
-                (appState.db.absensi || []).forEach(a => {
+                (adminState.db.absensi || []).forEach(a => {
                   if (a.ID_Kegiatan === idKeg || a.Nama_Kegiatan === namaLama) {
                     a.Nama_Kegiatan = namaBaru;
                     if (lokasiBaru) a.Lokasi_Kegiatan = lokasiBaru;
@@ -3224,7 +1572,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
                   showToast(err.message || "Terjadi kesalahan saat memperbarui kegiatan.", "Error");
                 })
                 .updateEventItem(
-                  (appState.loggedAdmin && appState.loggedAdmin.Email) || "",
+                  (adminState.loggedAdmin && adminState.loggedAdmin.Email) || "",
                   idKeg,
                   namaBaru,
                   lokasiBaru,
@@ -3246,12 +1594,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
             message: "Apakah Anda yakin ingin menghapus kegiatan ini?",
             confirmLabel: "Ya, Hapus",
             onConfirm: () => {
-              if (appState.isSimulation) {
-                const targetEv = (appState.db.kegiatan || []).find(k => k.ID_Kegiatan === idKeg);
-                if (targetEv && appState.selectedAdminEventName === targetEv.Nama_Kegiatan) {
-                  appState.selectedAdminEventName = "";
+              if (adminState.isSimulation) {
+                const targetEv = (adminState.db.kegiatan || []).find(k => k.ID_Kegiatan === idKeg);
+                if (targetEv && adminState.selectedAdminEventName === targetEv.Nama_Kegiatan) {
+                  adminState.selectedAdminEventName = "";
                 }
-                appState.db.kegiatan = (appState.db.kegiatan || []).filter(k => k.ID_Kegiatan !== idKeg);
+                adminState.db.kegiatan = (adminState.db.kegiatan || []).filter(k => k.ID_Kegiatan !== idKeg);
                 renderUI();
                 showToast("Kegiatan berhasil dihapus.", "Berhasil");
               } else {
@@ -3271,7 +1619,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
                     endLoading();
                     showToast(err.message || "Terjadi kesalahan.", "Error");
                   })
-                  .deleteEventItem((appState.loggedAdmin && appState.loggedAdmin.Email) || "", idKeg);
+                  .deleteEventItem((adminState.loggedAdmin && adminState.loggedAdmin.Email) || "", idKeg);
               }
             }
           });
@@ -3282,7 +1630,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     function renderAdminUsersList() {
       const listEl = document.getElementById("adminUsersList");
       if (!listEl) return;
-      const admins = appState.db.admins || [];
+      const admins = adminState.db.admins || [];
       listEl.innerHTML = "";
       if (admins.length === 0) {
         listEl.innerHTML = `<div class="text-xs text-slate-500 p-3 rounded-xl border border-slate-200 bg-slate-50">Belum ada data admin.</div>`;
@@ -3312,8 +1660,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
             message: "Apakah Anda yakin ingin menghapus hak akses akun admin ini?",
             confirmLabel: "Ya, Hapus",
             onConfirm: () => {
-              if (appState.isSimulation) {
-                appState.db.admins = (appState.db.admins || []).filter(a => a.ID_Admin !== idAdm);
+              if (adminState.isSimulation) {
+                adminState.db.admins = (adminState.db.admins || []).filter(a => a.ID_Admin !== idAdm);
                 renderAdminUsersList();
                 showToast("Akun admin berhasil dihapus.", "Berhasil");
               } else {
@@ -3334,7 +1682,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
                     showToast(err.message || "Terjadi kesalahan.", "Error");
                   })
                   .manageAdminUsers(
-                    (appState.loggedAdmin && appState.loggedAdmin.Email) || "",
+                    (adminState.loggedAdmin && adminState.loggedAdmin.Email) || "",
                     "DELETE",
                     { ID_Admin: idAdm }
                   );
@@ -3346,7 +1694,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     }
 
     function renderUI() {
-      const cfg = appState.db.config || {};
+      const cfg = adminState.db.config || {};
       if (cfg.APP_NAME) {
         document.getElementById("headerAppName").textContent = cfg.APP_NAME;
         document.getElementById("settingAppNameInput").value = cfg.APP_NAME;
@@ -3355,8 +1703,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
         document.getElementById("headerLogo").src = cfg.APP_LOGO;
         document.getElementById("settingLogoPreview").src = cfg.APP_LOGO;
       }
-      populateEventDropdowns();
-      if (appState.loggedAdmin) {
+      if (adminState.loggedAdmin) {
         renderAdminMonitoring();
         renderAttendeesTable();
         renderAdminEventManageList();
@@ -3368,18 +1715,17 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       if (!silent) {
         startLoading("Memuat data...");
       }
-      if (appState.isSimulation) {
-        document.getElementById("simulationBanner").classList.remove("hidden");
+      if (adminState.isSimulation) {
         setTimeout(() => {
           renderUI();
           endLoading();
           if (typeof onComplete === "function") onComplete();
-        }, 250);
+        }, 200);
       } else {
         google.script.run
           .withSuccessHandler(res => {
             if (res && res.success) {
-              appState.db = Object.assign({}, appState.db, res);
+              adminState.db = Object.assign({}, adminState.db, res);
             }
             renderUI();
             endLoading();
@@ -3395,38 +1741,299 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
       }
     }
 
-    // Sinkronisasi mandiri secara otomatis di latar belakang tanpa refresh halaman
-    function startAutoSyncEngine() {
-      if (appState.isSimulation) return;
-      const runSilentSync = () => {
-        if (document.hidden) return;
-        const overlay = document.getElementById("loadingOverlay");
-        if (overlay && !overlay.classList.contains("hidden")) return;
-        loadData(true);
-      };
-      setInterval(runSilentSync, 8000);
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) runSilentSync();
+    function initAdminPortal() {
+      document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("adminEmailInput").value.trim();
+        const pass = document.getElementById("adminPassInput").value;
+        if (adminState.isSimulation) {
+          adminState.loggedAdmin = { Email: email, Nama_Admin: "Admin Simulasi", Role: "Super Admin" };
+          document.getElementById("adminLoginView").classList.add("hidden");
+          document.getElementById("adminDashboardView").classList.remove("hidden");
+          document.getElementById("loggedAdminInfo").textContent = `${adminState.loggedAdmin.Nama_Admin} (${email})`;
+          document.getElementById("loggedAdminRoleBadge").textContent = "Super Admin";
+          document.querySelectorAll(".super-only-tab").forEach(el => el.classList.remove("hidden"));
+          renderAdminMonitoring();
+          renderAdminEventManageList();
+          renderAdminUsersList();
+          showToast(`Berhasil login sebagai ${adminState.loggedAdmin.Role} (${adminState.loggedAdmin.Nama_Admin}).`, "Login Berhasil");
+        } else {
+          startLoading("Memverifikasi akun...");
+          google.script.run
+            .withSuccessHandler(res => {
+              endLoading();
+              if (!res || !res.success) {
+                const err = document.getElementById("adminLoginError");
+                err.textContent = (res && res.message) || "Login gagal.";
+                err.classList.remove("hidden");
+                return;
+              }
+              document.getElementById("adminLoginError").classList.add("hidden");
+              adminState.loggedAdmin = res.admin;
+              loadData(true);
+              document.getElementById("adminLoginView").classList.add("hidden");
+              document.getElementById("adminDashboardView").classList.remove("hidden");
+              document.getElementById("loggedAdminInfo").textContent = `${res.admin.Nama_Admin} (${res.admin.Email})`;
+              document.getElementById("loggedAdminRoleBadge").textContent = res.admin.Role;
+              if (res.admin.Role === "Super Admin") {
+                document.querySelectorAll(".super-only-tab").forEach(el => el.classList.remove("hidden"));
+              } else {
+                document.querySelectorAll(".super-only-tab").forEach(el => el.classList.add("hidden"));
+              }
+              renderAdminMonitoring();
+              renderAdminEventManageList();
+              renderAdminUsersList();
+              showToast(`Berhasil login sebagai ${res.admin.Role} (${res.admin.Nama_Admin}).`, "Login Berhasil");
+            })
+            .withFailureHandler(err => { endLoading(); showToast(err.message); })
+            .loginAdmin(email, pass);
+        }
       });
-      window.addEventListener("focus", runSilentSync);
+
+      const btnLogout = document.getElementById("btnLogoutAdmin");
+      if (btnLogout) {
+        btnLogout.addEventListener("click", () => {
+          const prevRole = (adminState.loggedAdmin && adminState.loggedAdmin.Role) || "Admin";
+          const prevName = (adminState.loggedAdmin && adminState.loggedAdmin.Nama_Admin) || "";
+          adminState.loggedAdmin = null;
+          adminState.selectedAdminEventName = "";
+          adminState.selectedAttendeeIds.clear();
+          document.querySelectorAll(".super-only-tab").forEach(el => el.classList.add("hidden"));
+          document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
+          document.getElementById("tabMonitoring").classList.remove("hidden");
+          document.getElementById("selectedEventAttendeesBox").classList.add("hidden");
+          document.getElementById("adminDashboardView").classList.add("hidden");
+          document.getElementById("adminLoginView").classList.remove("hidden");
+          document.getElementById("adminLoginForm").reset();
+          document.getElementById("adminLoginError").classList.add("hidden");
+          showToast(
+            prevName ? `Anda (${prevRole} - ${prevName}) telah keluar dari sesi admin.` : `Anda (${prevRole}) telah keluar dari sesi admin.`,
+            "Logout Berhasil"
+          );
+        });
+      }
+
+      document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.adminTab;
+          document.querySelectorAll(".admin-tab-btn").forEach(b => {
+            b.classList.remove("bg-[#111222]", "text-white");
+            b.classList.add("bg-slate-100", "text-slate-700", "hover:bg-slate-200");
+          });
+          btn.classList.remove("bg-slate-100", "text-slate-700", "hover:bg-slate-200");
+          btn.classList.add("bg-[#111222]", "text-white");
+          document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.add("hidden"));
+          document.getElementById(target).classList.remove("hidden");
+          if (target === "tabKegiatan") {
+            renderAdminEventManageList();
+          }
+        });
+      });
+
+      document.getElementById("addEventForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nama = document.getElementById("newEventNameInput").value.trim();
+        const loc = document.getElementById("newEventLocationInput").value.trim();
+        const tglMulai = document.getElementById("newEventStartDateInput").value;
+        const tglSelesai = document.getElementById("newEventEndDateInput").value;
+        if (!nama) return;
+        if (tglMulai && tglSelesai && tglSelesai < tglMulai) {
+          showToast("Tanggal selesai tidak boleh lebih awal dari tanggal mulai.", "Perhatian");
+          return;
+        }
+        if (adminState.isSimulation) {
+          adminState.db.kegiatan.push({
+            ID_Kegiatan: "KEG-" + Date.now(),
+            Nama_Kegiatan: nama,
+            Lokasi_Kegiatan: loc,
+            Tanggal_Mulai: tglMulai || "",
+            Tanggal_Selesai: tglSelesai || "",
+            Status_Aktif: "Aktif"
+          });
+          document.getElementById("addEventForm").reset();
+          renderAdminMonitoring();
+          renderAdminEventManageList();
+          showToast("Kegiatan ditambahkan.");
+        } else {
+          startLoading("Menyimpan kegiatan...");
+          google.script.run
+            .withSuccessHandler(() => {
+              document.getElementById("addEventForm").reset();
+              loadData(true, () => showToast("Kegiatan ditambahkan."));
+            })
+            .withFailureHandler(err => { endLoading(); showToast(err.message); })
+            .saveEventItem(adminState.loggedAdmin.Email, nama, loc, tglMulai, tglSelesai);
+        }
+      });
+
+      document.getElementById("filterAttendeeSearch").addEventListener("input", renderAttendeesTable);
+
+      document.getElementById("btnBulkChangeRole").addEventListener("click", () => {
+        openBulkEditSelectModal("KEPESERTAAN");
+      });
+
+      document.getElementById("btnBulkChangeGender").addEventListener("click", () => {
+        openBulkEditSelectModal("JENIS_KELAMIN");
+      });
+
+      document.getElementById("btnDeleteSelectedAttendees").addEventListener("click", () => {
+        const selectedIds = Array.from(adminState.selectedAttendeeIds);
+        if (selectedIds.length === 0) return;
+        openConfirmActionModal({
+          variant: "danger",
+          title: "Konfirmasi Hapus Data",
+          message: `Apakah Anda sudah yakin ingin menghapus ${selectedIds.length} data kehadiran yang dicentang? Tindakan ini tidak dapat dibatalkan.`,
+          confirmLabel: "Ya, Hapus",
+          onConfirm: () => executeDeleteAttendees(selectedIds)
+        });
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", () => exportCompleteData("csv"));
+      document.getElementById("btnExportExcel").addEventListener("click", () => exportCompleteData("excel"));
+      document.getElementById("btnExportPdf").addEventListener("click", () => exportCompleteData("pdf"));
+
+      const addAdminForm = document.getElementById("addAdminUserForm");
+      if (addAdminForm) {
+        addAdminForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const emailBaru = document.getElementById("newAdminEmail").value.trim().toLowerCase();
+          const namaBaru = document.getElementById("newAdminName").value.trim();
+          const passBaru = document.getElementById("newAdminPass").value.trim() || "WVIJakut2027";
+          const roleBaru = document.getElementById("newAdminRole").value || "Admin";
+          if (!emailBaru || !namaBaru) {
+            showToast("Email dan Nama Petugas wajib diisi.", "Perhatian");
+            return;
+          }
+          if (adminState.isSimulation) {
+            const exists = (adminState.db.admins || []).some(a => String(a.Email || "").toLowerCase() === emailBaru);
+            if (exists) {
+              showToast("Email admin sudah terdaftar.", "Gagal");
+              return;
+            }
+            adminState.db.admins.push({
+              ID_Admin: "ADM-" + Date.now(),
+              Email: emailBaru,
+              Nama_Admin: namaBaru,
+              Role: roleBaru,
+              Status: "Aktif"
+            });
+            addAdminForm.reset();
+            renderAdminUsersList();
+            showToast(`Hak akses ${roleBaru} untuk ${namaBaru} berhasil ditambahkan.`, "Berhasil");
+          } else {
+            startLoading("Menambahkan hak akses admin...");
+            google.script.run
+              .withSuccessHandler(res => {
+                if (!res || !res.success) {
+                  endLoading();
+                  showToast((res && res.message) || "Gagal menambahkan admin.", "Gagal");
+                  return;
+                }
+                addAdminForm.reset();
+                loadData(true, () => {
+                  showToast(res.message || "Hak akses admin berhasil ditambahkan.", "Berhasil");
+                });
+              })
+              .withFailureHandler(err => {
+                endLoading();
+                showToast(err.message || "Terjadi kesalahan saat menyimpan admin.", "Error");
+              })
+              .manageAdminUsers(
+                (adminState.loggedAdmin && adminState.loggedAdmin.Email) || "",
+                "ADD",
+                {
+                  Email: emailBaru,
+                  Nama_Admin: namaBaru,
+                  Kode_Akses: passBaru,
+                  Role: roleBaru
+                }
+              );
+          }
+        });
+      }
+
+      const brandingForm = document.getElementById("brandingForm");
+      if (brandingForm) {
+        let pendingLogoDataUrl = "";
+        const logoInput = document.getElementById("settingLogoFileInput");
+        if (logoInput) {
+          logoInput.addEventListener("change", () => {
+            const file = logoInput.files && logoInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              pendingLogoDataUrl = reader.result || "";
+              const preview = document.getElementById("settingLogoPreview");
+              if (preview && pendingLogoDataUrl) preview.src = pendingLogoDataUrl;
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+        brandingForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const newName = document.getElementById("settingAppNameInput").value.trim();
+          if (!newName && !pendingLogoDataUrl) return;
+          if (adminState.isSimulation) {
+            if (newName) adminState.db.config.APP_NAME = newName;
+            if (pendingLogoDataUrl) adminState.db.config.APP_LOGO = pendingLogoDataUrl;
+            renderUI();
+            showToast("Pengaturan nama & logo aplikasi diperbarui.", "Berhasil");
+          } else {
+            startLoading("Menyimpan pengaturan aplikasi...");
+            google.script.run
+              .withSuccessHandler(res => {
+                if (!res || !res.success) {
+                  endLoading();
+                  showToast((res && res.message) || "Gagal menyimpan pengaturan.", "Gagal");
+                  return;
+                }
+                loadData(true, () => {
+                  showToast(res.message || "Pengaturan aplikasi berhasil diperbarui.", "Berhasil");
+                });
+              })
+              .withFailureHandler(err => {
+                endLoading();
+                showToast(err.message || "Terjadi kesalahan.", "Error");
+              })
+              .updateAppBrandingWithLogo(
+                (adminState.loggedAdmin && adminState.loggedAdmin.Email) || "",
+                newName,
+                pendingLogoDataUrl
+              );
+          }
+        });
+      }
+
+      document.getElementById("btnCopyAdminUrl").addEventListener("click", () => {
+        const url = getAdminOnlyUrl();
+        copyTextToClipboard(url, "Link Admin Disalin", `Link khusus Admin berhasil disalin:\n${url}`);
+      });
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      setTodayDateDefault();
       initCenterPopup();
       initConfirmActionModal();
       initBulkEditSelectModal();
-      initHistoryNavigation();
-      sigPad = createSignaturePad("signatureCanvas", "btnClearSignature");
-      regSigPad = createSignaturePad("regSignatureCanvas", "btnClearRegSignature");
-      initConsentFlow();
-      initAutocomplete();
-      initRegistrationModal();
-      initAttendanceForm();
       initAdminPortal();
-      loadData(false, () => {
-        startAutoSyncEngine();
-      });
+      syncPortalLinks();
+      loadData();
+
+      if (!adminState.isSimulation) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success && res.baseUrl) {
+              adminState.webAppUrl = res.baseUrl;
+              syncPortalLinks();
+            }
+          })
+          .getSeparatedPortalUrls();
+
+        setInterval(() => {
+          if (adminState.loggedAdmin && !document.hidden) {
+            loadData(true);
+          }
+        }, 8000);
+      }
     });
   </script>
 </body>
