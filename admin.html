@@ -79,6 +79,7 @@
       animation: iconBounceIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
+  <script src="config.js"></script>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-[#111222]">
   <!-- Loading Overlay -->
@@ -196,7 +197,7 @@
         </button>
         <a
           id="linkToPublicForm"
-          href="?page=form"
+          href="index.html"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-[#1B1D36] hover:bg-[#FF5515] text-white border border-slate-700 transition min-h-[40px]"
         >
           Link Form Saja
@@ -214,7 +215,7 @@
         </div>
         <a
           id="btnBackToPublicPage"
-          href="?page=form"
+          href="index.html"
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#1B1D36] hover:bg-[#FF5515] text-white border border-slate-700 transition min-h-[40px]"
         >
           <span>&larr; Ke Form Absensi</span>
@@ -484,15 +485,11 @@
     };
 
     function getFormOnlyUrl() {
-      const base = adminState.webAppUrl || (window.location.href.split("?")[0].split("#")[0]);
-      const sep = base.indexOf("?") === -1 ? "?" : "&";
-      return `${base}${sep}page=form`;
+      return new URL("index.html", window.location.href).href;
     }
 
     function getAdminOnlyUrl() {
-      const base = adminState.webAppUrl || (window.location.href.split("?")[0].split("#")[0]);
-      const sep = base.indexOf("?") === -1 ? "?" : "&";
-      return `${base}${sep}page=admin`;
+      return new URL("admin.html", window.location.href).href;
     }
 
     function syncPortalLinks() {
@@ -1693,6 +1690,7 @@
               }
               document.getElementById("adminLoginError").classList.add("hidden");
               adminState.loggedAdmin = res.admin;
+              loadData(true);
               document.getElementById("adminLoginView").classList.add("hidden");
               document.getElementById("adminDashboardView").classList.remove("hidden");
               document.getElementById("loggedAdminInfo").textContent = `${res.admin.Nama_Admin} (${res.admin.Email})`;
