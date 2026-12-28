@@ -1719,69 +1719,6 @@ function populateEventDropdowns() {
   console.log("KEGIATAN AKTIF:", activeEvents.length);
 }
 
-    // Isi kedua dropdown kegiatan
-    ["eventSelect", "regEventSelect"].forEach(id => {
-      const sel = document.getElementById(id);
-
-      if (!sel) return;
-
-      const currentVal = sel.value;
-
-      // Kosongkan pilihan sebelumnya
-      sel.innerHTML = "";
-
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = "-- Pilih Judul Kegiatan --";
-      sel.appendChild(placeholder);
-
-      // Masukkan kegiatan aktif
-      activeEvents.forEach(ev => {
-        if (!ev.Nama_Kegiatan) return;
-
-        const opt = document.createElement("option");
-
-        opt.value = String(ev.Nama_Kegiatan).trim();
-        opt.textContent = String(ev.Nama_Kegiatan).trim();
-
-        opt.dataset.id = ev.ID_Kegiatan || "";
-        opt.dataset.lokasi = ev.Lokasi_Kegiatan || "";
-
-        sel.appendChild(opt);
-      });
-
-      // Pertahankan pilihan sebelumnya jika masih tersedia
-      if (
-        currentVal &&
-        activeEvents.some(
-          ev => String(ev.Nama_Kegiatan).trim() === currentVal
-        )
-      ) {
-        sel.value = currentVal;
-      } else {
-        sel.value = "";
-
-        if (id === "eventSelect") {
-          const locEl = document.getElementById("eventLocationInput");
-          if (locEl) locEl.value = "";
-        }
-
-        if (id === "regEventSelect") {
-          const regLocEl = document.getElementById("regEventLocation");
-          if (regLocEl) regLocEl.value = "";
-        }
-      }
-    });
-
-    console.log("Sinkronisasi kegiatan berhasil.");
-    console.log("Total kegiatan:", kegiatan.length);
-    console.log("Kegiatan aktif:", activeEvents.length);
-
-  } catch (error) {
-    console.error("Gagal memuat dropdown kegiatan:", error);
-  }
-}
-
     function runGsActionWithRetry(methodName, argsArray, options = {}) {
       const maxRetries = options.maxRetries !== undefined ? options.maxRetries : 3;
       const baseDelayMs = options.baseDelayMs || 900;
