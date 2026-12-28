@@ -86,7 +86,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
 // Jembatan: meniru google.script.run memakai fetch ke doPost di Code.gs
 (function () {
   const toData = {
-    getAllData: () => ({}),
+    getAllData: () => ({ known: Object.keys(sigCache) }),
     searchParticipant: (query) => ({ query }),
     registerNewParticipant: (formData) => formData,
     submitAttendanceRecord: (attData) => attData,
@@ -107,6 +107,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
 
   let warned = false;
   let token = "";
+  const sigCache = {};
   document.addEventListener("click", (e) => {
     if (e.target.closest("#btnLogoutAdmin")) token = "";
   });
@@ -127,6 +128,12 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
     if (!response.ok) throw new Error("Server error " + response.status);
     const result = await response.json();
     if (action === "getAllData" && !result.success) warn(result.message);
+    if (action === "getAllData" && result.isAdmin) {
+      result.absensi.forEach((a) => {
+        if (a.Tanda_Tangan_Base64 === "__CACHED__") a.Tanda_Tangan_Base64 = sigCache[a.ID_Absensi];
+        else if (a.Tanda_Tangan_Base64) sigCache[a.ID_Absensi] = a.Tanda_Tangan_Base64;
+      });
+    }
     if (action === "loginAdmin" && result.success) token = result.token;
     if (action === "getAllData" && sentToken && sentToken === token && result.isAdmin === false) {
       token = "";
@@ -161,7 +168,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
 </script>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-[#111222]">
-<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#888;z-index:9999">v4</div>
+<div style="position:fixed;right:6px;bottom:4px;font-size:10px;color:#888;z-index:9999">v5</div>
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="hidden fixed inset-0 z-[110] bg-black/60 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 text-white p-4">
     <div class="w-11 h-11 rounded-full border-4 border-white/30 border-t-[#FF5515] animate-spin"></div>
@@ -2032,7 +2039,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLR
           if (adminState.loggedAdmin && !document.hidden) {
             loadData(true);
           }
-        }, 8000);
+        }, 60000);
       }
     });
   </script>
