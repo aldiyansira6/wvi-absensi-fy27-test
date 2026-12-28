@@ -1,5 +1,5 @@
 // Ganti dengan URL Web App Apps Script Anda (harus berakhiran /exec)
-const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLRlHpP5bBoTU4grGyiVykJ-XEQfRk7F-VPHaDiCIIiU9i2DA/exec";
+const API_URL = "https://script.googleusercontent.com/a/macros/wahanavisi.org/echo?user_content_key=AYwcFupMLPXe70zhQPk00kc83oevpdZ4XYRW1e30gZTTemGy25ozi5XgvTfCfPRgbrhy4ORcWMO33phNbtosfAPPDgVxk4L5LpmtT1ESHN-QF-EP36e9VCz1HEc4jcSZDpmx00h7agU1gZOK_9jMWFvFl-b1Nnse5wZPOlLT_phR2W5XpVK_6JvLeYuoXCSisS74uuKP-BwZ10u6Iy2iNy7n9Bjd12qSROqaDd6s8r7x0pwX5HnSRuTM7C5XBlxzpkrZZF01BSY8QRLsNOwqY4gJpE4xWZbQgbh98Y1eJB0y-BhSZ-qsiw0&lib=MmVA1VMrUkQVfaG0_q25_FXxNvjfmEzOB";
 
 // Jembatan: meniru google.script.run memakai fetch ke doPost di Code.gs
 (function () {
