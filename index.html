@@ -84,6 +84,7 @@
       animation: iconBounceIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
+  <script src="config.js"></script>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-[#111222]" data-final-lock="true">
   <!-- Loading Overlay -->
@@ -194,6 +195,13 @@
           </h1>
         </div>
       </div>
+      <button
+        type="button"
+        id="btnOpenAdminModal"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#1B1D36] hover:bg-[#FF5515] text-slate-200 hover:text-white border border-slate-700 transition min-h-[40px]"
+      >
+        <span id="btnAdminLabel">Admin</span>
+      </button>
     </div>
   </header>
 
@@ -983,11 +991,7 @@
     };
 
     const appState = {
- isSimulation: !(
-  typeof google !== "undefined" &&
-  google.script &&
-  google.script.run
-),
+      isSimulation: typeof google === "undefined",
       consentGiven: false,
       currentView: "consent",
       selectedParticipant: null,
@@ -1356,7 +1360,9 @@
           }
         });
       }
+      let searchTimer;
       input.addEventListener("input", () => {
+        clearTimeout(searchTimer);
         const q = input.value.trim().toLowerCase();
         appState.selectedParticipant = null;
         resetAttendanceSignatureDisplay();
@@ -1367,9 +1373,7 @@
           if (notFoundBox) notFoundBox.classList.add("hidden");
           return;
         }
-        const matches = (appState.db.peserta || []).filter(p =>
-          String(p.Nama_Lengkap || "").toLowerCase().includes(q)
-        );
+        const showMatches = (matches) => {
         if (matches.length === 0) {
           dropdown.classList.add("hidden");
           if (notFoundBox) notFoundBox.classList.remove("hidden");
@@ -1389,6 +1393,22 @@
           });
           dropdown.classList.remove("hidden");
         }
+        };
+        if (appState.isSimulation || appState.loggedAdmin) {
+          showMatches((appState.db.peserta || []).filter(p =>
+            String(p.Nama_Lengkap || "").toLowerCase().includes(q)));
+          return;
+        }
+        dropdown.classList.add("hidden");
+        if (notFoundBox) notFoundBox.classList.add("hidden");
+        if (q.length < 3) return;
+        searchTimer = setTimeout(() => {
+          google.script.run
+            .withSuccessHandler(res => {
+              if (res && res.success && input.value.trim().toLowerCase() === q) showMatches(res.results);
+            })
+            .searchParticipant(q);
+        }, 400);
       });
       if (clearBtn) {
         clearBtn.addEventListener("click", () => {
@@ -1681,47 +1701,38 @@
       return "Tanggal belum diatur";
     }
 
-function populateEventDropdowns() {
-  const kegiatan = Array.isArray(appState.db.kegiatan)
-    ? appState.db.kegiatan
-    : [];
-
-  const activeEvents = kegiatan.filter(ev => {
-    const status = String(ev.Status_Aktif || "Aktif")
-      .trim()
-      .toLowerCase();
-
-    return status !== "nonaktif" && status !== "dihapus";
-  });
-
-  ["eventSelect", "regEventSelect"].forEach(id => {
-    const sel = document.getElementById(id);
-
-    if (!sel) {
-      console.error("Dropdown tidak ditemukan:", id);
-      return;
+    function populateEventDropdowns() {
+      const activeEvents = (appState.db.kegiatan || []).filter(
+        ev => String(ev.Status_Aktif || "Aktif").trim() !== "Nonaktif"
+      );
+      ["eventSelect", "regEventSelect"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const currentVal = sel.value;
+        sel.innerHTML = `<option value="">-- Pilih Judul Kegiatan --</option>`;
+        activeEvents.forEach(ev => {
+          const opt = document.createElement("option");
+          opt.value = ev.Nama_Kegiatan;
+          opt.textContent = ev.Nama_Kegiatan;
+          opt.dataset.id = ev.ID_Kegiatan || "";
+          opt.dataset.lokasi = ev.Lokasi_Kegiatan || "";
+          sel.appendChild(opt);
+        });
+        if (currentVal && activeEvents.some(ev => ev.Nama_Kegiatan === currentVal)) {
+          sel.value = currentVal;
+        } else {
+          sel.value = "";
+          if (id === "eventSelect") {
+            const locEl = document.getElementById("eventLocationInput");
+            if (locEl) locEl.value = "";
+          }
+          if (id === "regEventSelect") {
+            const regLocEl = document.getElementById("regEventLocation");
+            if (regLocEl) regLocEl.value = "";
+          }
+        }
+      });
     }
-
-    sel.innerHTML = '<option value="">-- Pilih Judul Kegiatan --</option>';
-
-    activeEvents.forEach(ev => {
-      const nama = String(ev.Nama_Kegiatan || "").trim();
-
-      if (!nama) return;
-
-      const opt = document.createElement("option");
-      opt.value = nama;
-      opt.textContent = nama;
-      opt.dataset.id = ev.ID_Kegiatan || "";
-      opt.dataset.lokasi = ev.Lokasi_Kegiatan || "";
-
-      sel.appendChild(opt);
-    });
-  });
-
-  console.log("DATA KEGIATAN:", kegiatan);
-  console.log("KEGIATAN AKTIF:", activeEvents.length);
-}
 
     function runGsActionWithRetry(methodName, argsArray, options = {}) {
       const maxRetries = options.maxRetries !== undefined ? options.maxRetries : 3;
@@ -2725,6 +2736,7 @@ function populateEventDropdowns() {
                 return;
               }
               appState.loggedAdmin = res.admin;
+              loadData(true);
               document.getElementById("adminLoginView").classList.add("hidden");
               document.getElementById("adminDashboardView").classList.remove("hidden");
               document.getElementById("loggedAdminInfo").textContent = `${res.admin.Nama_Admin} (${res.admin.Email})`;
@@ -3271,143 +3283,36 @@ function populateEventDropdowns() {
       }
     }
 
-    
-
-function loadData(silent = false, onComplete = null) {
-  if (!silent) {
-    startLoading("Memuat data...");
-  }
-
-  const serverReady =
-    typeof google !== "undefined" &&
-    google.script &&
-    google.script.run;
-
-  // Jika Apps Script tidak tersedia, tampilkan data simulasi.
-  if (!serverReady) {
-    console.warn(
-      "Apps Script tidak tersedia. Menggunakan data simulasi."
-    );
-
-    appState.isSimulation = true;
-
-    renderUI();
-
-    console.warn(
-      "Jumlah kegiatan simulasi:",
-      (appState.db.kegiatan || []).length
-    );
-
-    endLoading();
-
-    if (!silent) {
-      showToast(
-        "Koneksi server tidak tersedia. Data simulasi ditampilkan.",
-        "Mode Simulasi",
-        "error"
-      );
-    }
-
-    if (typeof onComplete === "function") {
-      onComplete();
-    }
-
-    return;
-  }
-
-  appState.isSimulation = false;
-
-  try {
-    google.script.run
-      .withSuccessHandler(res => {
-        if (!res || !res.success) {
-          console.error("Respons server gagal:", res);
-
-          appState.isSimulation = true;
-
+    function loadData(silent = false, onComplete = null) {
+      if (!silent) {
+        startLoading("Memuat data...");
+      }
+      if (appState.isSimulation) {
+        document.getElementById("simulationBanner").classList.remove("hidden");
+        setTimeout(() => {
           renderUI();
           endLoading();
-
-          showToast(
-            (res && res.message) ||
-              "Gagal mengambil data server.",
-            "Gagal Memuat Data",
-            "error"
-          );
-
-          return;
-        }
-
-        // Perbarui database aplikasi dari Google Sheets.
-        appState.db = Object.assign({}, appState.db, res);
-        appState.isSimulation = false;
-
-        const kegiatan = Array.isArray(res.kegiatan)
-          ? res.kegiatan
-          : [];
-
-        const kegiatanAktif = kegiatan.filter(ev => {
-          const status = String(ev.Status_Aktif || "Aktif")
-            .trim()
-            .toLowerCase();
-
-          return status !== "nonaktif" && status !== "dihapus";
-        });
-
-        console.log("=== DATA SERVER BERHASIL DIMUAT ===");
-        console.log("Total kegiatan server:", kegiatan.length);
-        console.log("Total kegiatan aktif:", kegiatanAktif.length);
-        console.log("Daftar kegiatan aktif:", kegiatanAktif);
-
-        // Isi ulang seluruh tampilan dan dropdown.
-        renderUI();
-
-        console.log(
-          "Dropdown Absensi:",
-          document.getElementById("eventSelect")?.options.length
-        );
-
-        console.log(
-          "Dropdown Registrasi:",
-          document.getElementById("regEventSelect")?.options.length
-        );
-
-        endLoading();
-
-        if (typeof onComplete === "function") {
-          onComplete();
-        }
-      })
-      .withFailureHandler(err => {
-        console.error("Kesalahan Apps Script:", err);
-
-        appState.isSimulation = true;
-
-        renderUI();
-        endLoading();
-
-        showToast(
-          (err && err.message) ||
-            "Terjadi kesalahan saat mengambil data.",
-          "Koneksi Gagal",
-          "error"
-        );
-      })
-      .getAllData();
-
-  } catch (error) {
-    console.error("Gagal menjalankan loadData:", error);
-
-    endLoading();
-
-    showToast(
-      error.message || "Terjadi kesalahan aplikasi.",
-      "Error",
-      "error"
-    );
-  }
-}
-
+          if (typeof onComplete === "function") onComplete();
+        }, 250);
+      } else {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.success) {
+              appState.db = Object.assign({}, appState.db, res);
+            }
+            renderUI();
+            endLoading();
+            if (typeof onComplete === "function") onComplete();
+          })
+          .withFailureHandler(err => {
+            console.error(err);
+            renderUI();
+            endLoading();
+            if (typeof onComplete === "function") onComplete();
+          })
+          .getAllData();
+      }
+    }
 
     // Sinkronisasi mandiri secara otomatis di latar belakang tanpa refresh halaman
     function startAutoSyncEngine() {
@@ -3426,7 +3331,6 @@ function loadData(silent = false, onComplete = null) {
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      console.log("INIT APLIKASI DIMULAI");
       setTodayDateDefault();
       initCenterPopup();
       initConfirmActionModal();
@@ -3439,7 +3343,6 @@ function loadData(silent = false, onComplete = null) {
       initRegistrationModal();
       initAttendanceForm();
       initAdminPortal();
-      console.log("AKAN MEMANGGIL LOAD DATA");
       loadData(false, () => {
         startAutoSyncEngine();
       });
