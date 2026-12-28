@@ -3355,6 +3355,7 @@ function populateEventDropdowns() {
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      console.log("INIT APLIKASI DIMULAI");
       setTodayDateDefault();
       initCenterPopup();
       initConfirmActionModal();
@@ -3367,6 +3368,7 @@ function populateEventDropdowns() {
       initRegistrationModal();
       initAttendanceForm();
       initAdminPortal();
+      console.log("AKAN MEMANGGIL LOAD DATA");
       loadData(false, () => {
         startAutoSyncEngine();
       });
