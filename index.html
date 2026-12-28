@@ -3304,39 +3304,63 @@ function populateEventDropdowns() {
       }
     }
 
-    function loadData(silent = false, onComplete = null) {
-      if (!silent) {
-        startLoading("Memuat data...");
-      }
-      if (appState.isSimulation) {
-        document.getElementById("simulationBanner").classList.remove("hidden");
-        setTimeout(() => {
-          renderUI();
-          endLoading();
-          if (typeof onComplete === "function") onComplete();
-        }, 250);
-      } else {
-        google.script.run
-          .withSuccessHandler(res => {
-          if (res && res.success) {
-  appState.db = Object.assign({}, appState.db, res);
+    
+function loadData(silent = false, onComplete = null) {
+  if (!silent) {
+    startLoading("Memuat data...");
+  }
 
-  console.log("DATA KEGIATAN DARI SERVER:", res.kegiatan);
-  console.log("TOTAL KEGIATAN DITERIMA:", (res.kegiatan || []).length);
-}
-            renderUI();
-            endLoading();
-            if (typeof onComplete === "function") onComplete();
-          })
-          .withFailureHandler(err => {
-            console.error(err);
-            renderUI();
-            endLoading();
-            if (typeof onComplete === "function") onComplete();
-          })
-          .getAllData();
+  if (appState.isSimulation) {
+    document.getElementById("simulationBanner").classList.remove("hidden");
+
+    setTimeout(() => {
+      renderUI();
+      endLoading();
+      if (typeof onComplete === "function") onComplete();
+    }, 250);
+
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(res => {
+      if (!res || !res.success) {
+        console.error("Gagal memuat data:", res);
+        alert("Gagal memuat data: " + (res?.message || "Respons server kosong."));
+        endLoading();
+        return;
       }
-    }
+
+      appState.db = Object.assign({}, appState.db, res);
+
+      const kegiatan = Array.isArray(res.kegiatan) ? res.kegiatan : [];
+
+      const aktif = kegiatan.filter(ev =>
+        String(ev.Status_Aktif || "").trim().toLowerCase() === "aktif"
+      );
+
+      renderUI();
+
+      console.log("Total kegiatan server:", kegiatan.length);
+      console.log("Total kegiatan aktif:", aktif.length);
+      console.log("Opsi dropdown absensi:",
+        document.getElementById("eventSelect")?.options.length
+      );
+      console.log("Opsi dropdown registrasi:",
+        document.getElementById("regEventSelect")?.options.length
+      );
+
+      endLoading();
+
+      if (typeof onComplete === "function") onComplete();
+    })
+    .withFailureHandler(err => {
+      console.error("Kesalahan server:", err);
+      alert("Kesalahan mengambil data server: " + err.message);
+      endLoading();
+    })
+    .getAllData();
+}
 
     // Sinkronisasi mandiri secara otomatis di latar belakang tanpa refresh halaman
     function startAutoSyncEngine() {
