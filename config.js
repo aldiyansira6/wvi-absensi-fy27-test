@@ -1,5 +1,5 @@
 // Ganti dengan URL Web App Apps Script Anda (harus berakhiran /exec)
-const API_URL = "TEMPEL_URL_WEB_APP_DI_SINI";
+const API_URL = "https://script.google.com/macros/s/AKfycby3K9ICDQY8mFSlKOnQQtLRlHpP5bBoTU4grGyiVykJ-XEQfRk7F-VPHaDiCIIiU9i2DA/exec";
 
 // Jembatan: meniru google.script.run memakai fetch ke doPost di Code.gs
 (function () {
