@@ -3318,9 +3318,12 @@ function populateEventDropdowns() {
       } else {
         google.script.run
           .withSuccessHandler(res => {
-            if (res && res.success) {
-              appState.db = Object.assign({}, appState.db, res);
-            }
+          if (res && res.success) {
+  appState.db = Object.assign({}, appState.db, res);
+
+  console.log("DATA KEGIATAN DARI SERVER:", res.kegiatan);
+  console.log("TOTAL KEGIATAN DITERIMA:", (res.kegiatan || []).length);
+}
             renderUI();
             endLoading();
             if (typeof onComplete === "function") onComplete();
