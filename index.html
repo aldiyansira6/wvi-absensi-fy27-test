@@ -983,7 +983,7 @@
     };
 
     const appState = {
-      isSimulation: typeof google === "undefined",
+  isSimulation: false,
       consentGiven: false,
       currentView: "consent",
       selectedParticipant: null,
@@ -3268,19 +3268,28 @@ function populateEventDropdowns() {
     }
 
     
+
 function loadData(silent = false, onComplete = null) {
   if (!silent) {
     startLoading("Memuat data...");
   }
 
-  if (appState.isSimulation) {
-    document.getElementById("simulationBanner").classList.remove("hidden");
+  // Pastikan Apps Script tersedia sebelum memanggil server
+  if (
+    typeof google === "undefined" ||
+    !google.script ||
+    !google.script.run
+  ) {
+    console.error("Google Apps Script tidak tersedia.");
 
-    setTimeout(() => {
-      renderUI();
+    if (!silent) {
       endLoading();
-      if (typeof onComplete === "function") onComplete();
-    }, 250);
+      showToast(
+        "Koneksi Apps Script tidak tersedia. Silakan buka aplikasi melalui URL Apps Script.",
+        "Koneksi Gagal",
+        "error"
+      );
+    }
 
     return;
   }
@@ -3289,41 +3298,59 @@ function loadData(silent = false, onComplete = null) {
     .withSuccessHandler(res => {
       if (!res || !res.success) {
         console.error("Gagal memuat data:", res);
-        alert("Gagal memuat data: " + (res?.message || "Respons server kosong."));
-        endLoading();
+
+        if (!silent) {
+          endLoading();
+          showToast(
+            (res && res.message) || "Gagal memuat data server.",
+            "Gagal",
+            "error"
+          );
+        }
+
         return;
       }
 
       appState.db = Object.assign({}, appState.db, res);
+      appState.isSimulation = false;
 
-      const kegiatan = Array.isArray(res.kegiatan) ? res.kegiatan : [];
-
-      const aktif = kegiatan.filter(ev =>
-        String(ev.Status_Aktif || "").trim().toLowerCase() === "aktif"
-      );
+      console.log("DATA KEGIATAN SERVER:", res.kegiatan);
+      console.log("TOTAL KEGIATAN:", (res.kegiatan || []).length);
 
       renderUI();
 
-      console.log("Total kegiatan server:", kegiatan.length);
-      console.log("Total kegiatan aktif:", aktif.length);
-      console.log("Opsi dropdown absensi:",
+      console.log(
+        "DROPDOWN ABSENSI:",
         document.getElementById("eventSelect")?.options.length
       );
-      console.log("Opsi dropdown registrasi:",
+
+      console.log(
+        "DROPDOWN REGISTRASI:",
         document.getElementById("regEventSelect")?.options.length
       );
 
       endLoading();
 
-      if (typeof onComplete === "function") onComplete();
+      if (typeof onComplete === "function") {
+        onComplete();
+      }
     })
     .withFailureHandler(err => {
-      console.error("Kesalahan server:", err);
-      alert("Kesalahan mengambil data server: " + err.message);
+      console.error("Kesalahan mengambil data server:", err);
+
       endLoading();
+
+      if (!silent) {
+        showToast(
+          err.message || "Gagal terhubung ke server.",
+          "Koneksi Gagal",
+          "error"
+        );
+      }
     })
     .getAllData();
 }
+
 
     // Sinkronisasi mandiri secara otomatis di latar belakang tanpa refresh halaman
     function startAutoSyncEngine() {
